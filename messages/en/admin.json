@@ -117,7 +117,10 @@
     "showBookings": "Everyone can see who has booked it",
     "showBookingsHint": "All therapists see who uses this room and when, with what it is for. Handy for the living room.",
     "approvalBadge": "Needs approval",
-    "openBadge": "Visible to all"
+    "openBadge": "Visible to all",
+    "eventsBadge": "Events only",
+    "eventsOnly": "Only for events",
+    "eventsOnlyHint": "Clients can’t book sessions in this room online. Therapists can still ask for it, for example for a workshop. Handy for the living room."
   },
   "renters": {
     "title": "Renters",

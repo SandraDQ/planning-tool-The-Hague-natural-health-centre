@@ -117,7 +117,10 @@
     "showBookings": "Iedereen ziet wie er geboekt heeft",
     "showBookingsHint": "Alle therapeuten zien wie deze ruimte gebruikt, wanneer en waarvoor. Handig voor de woonkamer.",
     "approvalBadge": "Goedkeuring nodig",
-    "openBadge": "Zichtbaar voor iedereen"
+    "openBadge": "Zichtbaar voor iedereen",
+    "eventsBadge": "Alleen evenementen",
+    "eventsOnly": "Alleen voor evenementen",
+    "eventsOnlyHint": "Cliënten kunnen in deze ruimte geen sessie online boeken. Therapeuten kunnen de ruimte wel aanvragen, bijvoorbeeld voor een workshop. Handig voor de woonkamer."
   },
   "renters": {
     "title": "Huurders",

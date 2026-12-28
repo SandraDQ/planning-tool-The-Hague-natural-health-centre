@@ -36,6 +36,20 @@ describe("pilot snapshot upgrades", () => {
     expect(missesUpgrades(encodeState(again))).toBe(false);
   });
 
+  it("makes a saved living room events-only once, unless the owner already chose (D62)", () => {
+    // Saved after the living room upgrade, before D62: the room has no eventsOnly yet.
+    const s = JSON.parse(encodeState(fresh())) as Record<string, unknown> & { rooms: Array<Record<string, unknown>> };
+    s.rooms = s.rooms.map(({ eventsOnly: _e, ...r }) => r);
+    s.upgrades = ["living-room"];
+    expect(missesUpgrades(JSON.stringify(s))).toBe(true);
+    const state = decodeState(JSON.stringify(s), fresh(), {});
+    expect(state.rooms.find((r) => r.number === 7)?.eventsOnly).toBe(true);
+    expect(state.rooms.find((r) => r.number === 1)?.eventsOnly).toBeUndefined();
+    // The owner opens it for client sessions again: that stays.
+    state.rooms.find((r) => r.number === 7)!.eventsOnly = false;
+    expect(decodeState(encodeState(state), fresh(), {}).rooms.find((r) => r.number === 7)?.eventsOnly).toBe(false);
+  });
+
   it("uses the next free number when the owner already made a room 7, and skips an own living room", () => {
     const taken = decodeState(
       oldSnapshot((s) => (s.rooms as unknown[]).push({ id: "own-7", number: 7, name: "Garden room", kind: "shared", active: true, privateTherapistId: null })),

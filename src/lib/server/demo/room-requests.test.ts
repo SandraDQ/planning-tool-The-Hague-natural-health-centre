@@ -89,6 +89,19 @@ describe("room approval", () => {
     expect(open[0].therapistName).toContain("Gijs");
   });
 
+  it("an events-only room (the living room) gives no online client slots until the owner allows it (D62)", async () => {
+    const { store } = setup();
+    expect((await store.admin.listRooms(admin)).find((r) => r.id === LIVING)?.eventsOnly).toBe(true);
+    const [req] = await store.therapist.reserveBlock(as(T.daan), { roomId: LIVING, date: day, startTime: "19:00", endTime: "21:00" });
+    await store.admin.decideRoomRequest(admin, req.id, { approve: true });
+    const range = { start: localToUtcIso(day, "00:00"), end: localToUtcIso(addDays(day, 1), "00:00") };
+    const inLiving = async () => (await store.public.findSlots("st-daan-60", range)).filter((x) => x.roomId === LIVING);
+    expect(await inLiving()).toEqual([]);
+    const living = (await store.admin.listRooms(admin)).find((r) => r.id === LIVING)!;
+    await store.admin.upsertRoom(admin, { ...living, eventsOnly: false });
+    expect((await inLiving()).length).toBeGreaterThan(0);
+  });
+
   it("declines with a reason the therapist sees, and frees the time", async () => {
     const { store } = setup();
     const [req] = await store.therapist.reserveBlock(as(T.gijs), { roomId: LIVING, date: day, startTime: "19:00", endTime: "21:00" });

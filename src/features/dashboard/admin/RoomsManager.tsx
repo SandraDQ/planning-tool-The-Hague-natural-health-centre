@@ -32,7 +32,7 @@ export function RoomsManager({ rooms, templates, therapists }: { rooms: Room[]; 
             size="sm"
             leadingIcon={<Icons.Plus />}
             onClick={() =>
-              setRoom({ number: nextNumber, name: "", kind: "shared", active: true, privateTherapistId: null, requiresApproval: false, showBookings: false })
+              setRoom({ number: nextNumber, name: "", kind: "shared", active: true, privateTherapistId: null, requiresApproval: false, showBookings: false, eventsOnly: false })
             }
           >
             {t("add")}
@@ -63,6 +63,7 @@ export function RoomsManager({ rooms, templates, therapists }: { rooms: Room[]; 
                   <span className="hidden flex-wrap justify-end gap-2 sm:flex">
                     {r.kind === "shared" && r.requiresApproval && <Badge tone="warning">{t("approvalBadge")}</Badge>}
                     {r.kind === "shared" && r.showBookings && <Badge tone="accent">{t("openBadge")}</Badge>}
+                    {r.kind === "shared" && r.eventsOnly && <Badge tone="neutral">{t("eventsBadge")}</Badge>}
                   </span>
                   {!r.active && <Badge tone="neutral">{t("inactive")}</Badge>}
                   <Button
@@ -144,6 +145,7 @@ function RoomSheet({ draft, therapists, onClose }: { draft: RoomDraft; therapist
           privateTherapistId: value.kind === "private" ? value.privateTherapistId : null,
           requiresApproval: value.kind === "shared" && Boolean(value.requiresApproval),
           showBookings: value.kind === "shared" && Boolean(value.showBookings),
+          eventsOnly: value.kind === "shared" && Boolean(value.eventsOnly),
         }),
       { success: t("saved"), onSuccess: onClose },
     );
@@ -217,6 +219,12 @@ function RoomSheet({ draft, therapists, onClose }: { draft: RoomDraft; therapist
               description={t("showBookingsHint")}
               checked={Boolean(value.showBookings)}
               onChange={(e) => setValue({ ...value, showBookings: e.target.checked })}
+            />
+            <Checkbox
+              label={t("eventsOnly")}
+              description={t("eventsOnlyHint")}
+              checked={Boolean(value.eventsOnly)}
+              onChange={(e) => setValue({ ...value, eventsOnly: e.target.checked })}
             />
           </fieldset>
         )}
