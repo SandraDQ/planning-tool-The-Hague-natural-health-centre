@@ -39,6 +39,7 @@ export async function DashboardShell({
   const tc = await getTranslations(`${area}.shell`);
   const ti = await getTranslations("invoices");
   const tb = await getTranslations("books");
+  const tfb = await getTranslations("feedback");
   const to = await getTranslations("onboarding.centre");
 
   const items: AppNavItem[] =
@@ -58,6 +59,7 @@ export async function DashboardShell({
           { href: "/admin/books", label: tb("nav"), icon: <Icons.Receipt /> },
           { href: "/admin/rent", label: t("nav.rent"), icon: <Icons.Euro /> },
           { href: "/admin/therapies", label: t("nav.therapies"), icon: <Icons.Leaf /> },
+          { href: "/admin/feedback", label: tfb("admin.nav"), icon: <Icons.MessageCircle /> },
         ]
       : [
           { href: "/therapist", label: t("nav.calendar"), icon: <Icons.CalendarIcon />, match: "exact", tourId: "nav-calendar" },

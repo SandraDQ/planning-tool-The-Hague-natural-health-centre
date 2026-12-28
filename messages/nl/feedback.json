@@ -1,0 +1,101 @@
+{
+  "link": "Feedback geven",
+  "kinds": {
+    "problem": "Werkt niet",
+    "unclear": "Onduidelijk",
+    "idea": "Idee",
+    "other": "Anders"
+  },
+  "statuses": {
+    "new": "Nieuw",
+    "to_fix": "Te verbeteren",
+    "fixed": "Opgelost",
+    "no_change": "Geen actie nodig"
+  },
+  "senders": {
+    "admin": "Beheerder",
+    "therapist": "Therapeut",
+    "client": "Cliënt (ingelogd)",
+    "visitor": "Bezoeker"
+  },
+  "page": {
+    "metaTitle": "Feedback over de website",
+    "title": "Feedback over de website",
+    "lead": "Werkt er iets niet, is iets onduidelijk of heeft u een idee? Schrijf het hieronder. We lezen elk bericht en gebruiken het om de website te verbeteren.",
+    "notKeptTitle": "Dit is nog een proefversie",
+    "notKeptText": "U kunt het formulier al uitproberen, maar berichten worden nog niet blijvend bewaard. Dat gebeurt zodra de echte database is aangesloten."
+  },
+  "form": {
+    "kindLegend": "Waar gaat het over?",
+    "kinds": {
+      "problem": { "title": "Iets werkt niet", "text": "Een knop doet niets, een foutmelding of een pagina die niet laadt." },
+      "unclear": { "title": "Iets is onduidelijk", "text": "U weet niet wat u moet doen, of een tekst is lastig te begrijpen." },
+      "idea": { "title": "Een idee", "text": "Iets wat het makkelijker of prettiger zou maken." },
+      "other": { "title": "Iets anders", "text": "Alles wat u verder kwijt wilt." }
+    },
+    "kindError": "Kies waar het over gaat.",
+    "messageLabel": "Uw bericht",
+    "messageHint": "Vertel wat u deed en wat er gebeurde. Schrijf hier geen gegevens over uw gezondheid.",
+    "messageError": "Schrijf een kort bericht (maximaal 2000 tekens).",
+    "contactLegend": "Wilt u een antwoord?",
+    "contactText": "Vul dan uw e-mailadres in. Laat het leeg als u geen antwoord nodig heeft.",
+    "nameLabel": "Uw naam",
+    "nameError": "Gebruik maximaal 100 tekens.",
+    "emailLabel": "Uw e-mailadres",
+    "emailError": "Dit e-mailadres klopt niet. Controleer het, of laat het leeg.",
+    "privacy": "Na het versturen leest het centrum uw bericht. We bewaren het één jaar en gebruiken uw e-mailadres alleen om u te antwoorden.",
+    "send": "Feedback versturen",
+    "sending": "Bezig met versturen…",
+    "fixTitle": "Kijk het formulier nog even na",
+    "fixText": "Bij de rood gemarkeerde vragen ontbreekt iets.",
+    "busyTitle": "Even wachten",
+    "busyText": "U heeft net al een paar berichten gestuurd. Probeer het over tien minuten nog eens, of bel ons.",
+    "errorTitle": "Het versturen is niet gelukt",
+    "errorText": "Probeer het zo nog eens. Lukt het niet? Bel of mail ons gerust.",
+    "sentTitle": "Dank u wel!",
+    "sentText": "We hebben uw bericht ontvangen. We gebruiken het om fouten te verbeteren en de website makkelijker te maken.",
+    "back": "Terug naar waar ik was",
+    "another": "Nog iets melden"
+  },
+  "admin": {
+    "nav": "Feedback",
+    "title": "Feedback",
+    "lead": "Wat mensen over de website en het portaal hebben gestuurd. Zet wat verbeterd moet op Te verbeteren, en op Opgelost als het klaar is.",
+    "download": "Download als spreadsheet",
+    "reviewTitle": "Bespreking een maand na de lancering",
+    "reviewText": "Een maand na de lancering lopen we samen alle berichten door die op Nieuw of Te verbeteren staan, en verbeteren we de fouten. Download dan de spreadsheet om erbij te hebben.",
+    "notKeptTitle": "Nog niet blijvend bewaard",
+    "notKeptText": "Dit is de proefversie. Berichten staan alleen in het geheugen van de server en verdwijnen bij een nieuwe versie van de website. Zodra de echte database (Supabase) is aangesloten, worden ze een jaar bewaard.",
+    "filterLabel": "Welke berichten tonen",
+    "filters": {
+      "open": "Nog te doen",
+      "all": "Alles"
+    },
+    "emptyTitle": "Geen berichten",
+    "emptyText": "Er zijn hier geen berichten. Nieuwe feedback verschijnt vanzelf.",
+    "page": "Pagina",
+    "device": "Apparaat",
+    "language": "Taal",
+    "contact": "Antwoord naar",
+    "note": "Notitie",
+    "update": "Bijwerken",
+    "updateNamed": "Bericht van {date} bijwerken",
+    "editTitle": "Bericht bijwerken",
+    "statusLegend": "Wat is de stand?",
+    "statusHelp": {
+      "new": "Nog niet bekeken.",
+      "to_fix": "Klopt, dit moet verbeterd worden.",
+      "fixed": "Verbeterd en gecontroleerd.",
+      "no_change": "Bekeken; er hoeft niets te veranderen."
+    },
+    "noteLabel": "Notitie",
+    "noteHint": "Bijvoorbeeld wat er verbeterd is. Alleen jij ziet dit.",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "saved": "Opgeslagen"
+  },
+  "export": {
+    "fileName": "feedback",
+    "header": ["Datum", "Stand", "Soort", "Bericht", "Pagina", "Van", "Apparaat", "Taal", "Naam", "E-mail", "Notitie"]
+  }
+}

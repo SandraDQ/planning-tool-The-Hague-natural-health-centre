@@ -16,7 +16,8 @@
       "title": "Settings",
       "text": "Add your treatments, prices and working hours, so clients see the right information."
     },
-    "help": "Questions or stuck? Call <phone></phone> or email <email></email>. We're happy to help."
+    "help": "Questions or stuck? Call <phone></phone> or email <email></email>. We're happy to help.",
+    "feedback": "Something not working, unclear, or an idea? Press Give feedback. It helps us fix mistakes quickly."
   },
   "admin": {
     "title": "Welcome, {name}",
@@ -33,7 +34,8 @@
       "title": "Rent",
       "text": "Set the rent per room: a fixed amount per month or a price per block."
     },
-    "help": "Questions or stuck? Call <phone></phone> or email <email></email>. We're happy to help."
+    "help": "Questions or stuck? Call <phone></phone> or email <email></email>. We're happy to help.",
+    "feedback": "Something not working, unclear, or an idea? Press Give feedback. All messages are under Feedback in the menu."
   },
   "client": {
     "title": "Welcome, {name}",
@@ -50,6 +52,7 @@
       "title": "Cancel",
       "text": "Can't make it? Press Cancel appointment. You'll see first whether you get money back."
     },
-    "help": "Questions or stuck? Call us on <phone></phone> or email <email></email>. We're happy to help."
+    "help": "Questions or stuck? Call us on <phone></phone> or email <email></email>. We're happy to help.",
+    "feedback": "Something not working, unclear, or an idea? Press Give feedback. It helps us fix mistakes quickly."
   }
 }
