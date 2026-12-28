@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge, Button, ButtonLink, Card, DemoBanner, DisplayHeading, Icons, Logo, SiteSection } from "@/design-system";
-import { getStore } from "@/lib/server/data";
+import { getStore, isPilotMode } from "@/lib/server/data";
+import { PilotLogin } from "@/features/pilot/PilotLogin";
 import { listDemoAccounts, type DemoAccount } from "@/lib/server/demo";
 import { resetDemoAction, signInAction, signOutAction } from "@/lib/server/auth-actions";
 import { getSession, homeFor } from "@/lib/server/session";
@@ -28,6 +29,13 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const { error, reset } = await searchParams;
   const t = await getTranslations("auth.login");
   const session = await getSession();
+  if (isPilotMode()) {
+    return (
+      <SiteShell>
+        <PilotLogin locale={locale} session={session} error={error} />
+      </SiteShell>
+    );
+  }
   const accounts = listDemoAccounts();
   const therapies = await getStore().public.listTherapies();
   const therapyName = new Map(therapies.map((th) => [th.id, th.name[locale]]));

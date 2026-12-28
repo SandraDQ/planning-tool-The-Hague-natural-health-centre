@@ -82,6 +82,10 @@ export interface DemoState {
   rentSettings: RentSettings;
   /** Calendar-feed link version per feed key ("therapist:<id>" or "admin"); missing = 0. */
   calendarFeedVersion: Record<string, number>;
+  /** Pilot sign-in link version per therapist; "Make a new link" bumps it (D60). Missing = 0. */
+  loginLinkVersion: Record<Id, number>;
+  /** Bank account per therapist (D61): never logged, only the therapist (masked) and the admin see it. */
+  payouts: Record<Id, { iban: string; accountHolder: string; updatedAt: Iso }>;
   /** Block series are materialised up to this local date. */
   materializedUntil: string;
   seededAt: Iso;

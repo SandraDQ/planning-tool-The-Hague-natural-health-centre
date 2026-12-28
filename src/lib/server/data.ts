@@ -1,7 +1,8 @@
 import "server-only";
 import type { AppStore } from "./extensions";
 import { getDemoStore } from "./demo";
-import { assertSafeMode, hasRealBackend, isDemoMode } from "./mode";
+import { assertSafeMode, hasRealBackend, isDemoMode, isPilotMode } from "./mode";
+import { getPilotStore } from "./pilot/runtime";
 
 /**
  * Returns the active data store. Demo (in-memory) until Supabase is connected (D21, D28).
@@ -9,6 +10,7 @@ import { assertSafeMode, hasRealBackend, isDemoMode } from "./mode";
  */
 export function getStore(): AppStore {
   assertSafeMode();
+  if (isPilotMode()) return getPilotStore();
   if (isDemoMode()) return getDemoStore();
   if (hasRealBackend()) {
     // TODO(phase 3): return the Supabase implementation.
@@ -17,4 +19,4 @@ export function getStore(): AppStore {
   throw new Error("No data store configured: set DEMO_MODE=1 for the demo (see .env.example)");
 }
 
-export { isDemoMode } from "./mode";
+export { isDemoMode, isPilotMode } from "./mode";

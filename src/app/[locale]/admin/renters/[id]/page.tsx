@@ -5,6 +5,7 @@ import { getStore } from "@/lib/server/data";
 import { requireRole } from "@/lib/server/session";
 import { DashboardPage, PageHeading } from "@/features/dashboard/components/Page";
 import { RenterEditor } from "@/features/dashboard/admin/RenterEditor";
+import { RenterAccessCards } from "@/features/pilot/RenterAccessCards";
 
 export default async function AdminRenterPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -27,6 +28,7 @@ export default async function AdminRenterPage({ params }: { params: Promise<{ lo
         title={therapist.displayName}
         description={t("lead")}
       />
+      <RenterAccessCards session={session} therapistId={id} locale={locale === "en" ? "en" : "nl"} />
       <RenterEditor therapist={therapist} therapies={therapies} business={business} />
     </DashboardPage>
   );
