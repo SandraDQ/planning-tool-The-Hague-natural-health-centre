@@ -19,13 +19,14 @@ export function isValidIban(input: string): boolean {
   return rest === 1;
 }
 
-/** Shows only the country code and the last four characters: "NL** **** **** **** 6400" style. */
+/** Shows only the country code and the last four characters, grouped from the end: "NL **** **** **** 4300". */
 export function maskIban(input: string): string {
   const iban = normalizeIban(input);
   if (iban.length < 8) return "****";
-  const hidden = iban.slice(2, -4).replace(/./g, "*");
-  const masked = iban.slice(0, 2) + hidden + iban.slice(-4);
-  return masked.replace(/(.{4})/g, "$1 ").trim();
+  const masked = iban.slice(0, 2) + "*".repeat(iban.length - 6) + iban.slice(-4);
+  const groups: string[] = [];
+  for (let end = masked.length; end > 0; end -= 4) groups.unshift(masked.slice(Math.max(0, end - 4), end));
+  return groups.join(" ");
 }
 
 /** Groups of four for display: "NL91 ABNA 0417 1643 00". */
