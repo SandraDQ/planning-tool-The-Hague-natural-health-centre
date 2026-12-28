@@ -23,7 +23,9 @@ export function AppointmentSheet({ appointment: a, today, onClose }: { appointme
   const { pending, exec } = useRunAction("therapist");
   const toast = useToast();
   const [mode, setMode] = useState<Mode>("details");
-  const balance = Math.max(0, a.snapshot.priceCents - a.snapshot.depositCents);
+  // A deposit counts only once it was paid (its invoice exists); test bookings (D63) have none.
+  const depositPaidCents = a.invoices.some((i) => i.kind === "deposit") ? a.snapshot.depositCents : 0;
+  const balance = Math.max(0, a.snapshot.priceCents - depositPaidCents);
   const paid = a.payments.reduce((sum, p) => sum + p.amountCents, 0);
   const remaining = Math.max(0, balance - paid);
   const [method, setMethod] = useState<BalancePayment["method"]>("pin");
@@ -35,8 +37,8 @@ export function AppointmentSheet({ appointment: a, today, onClose }: { appointme
   const name = a.client ? `${a.client.firstName} ${a.client.lastName}`.trim() : t("unknownClient");
   const started = Date.parse(a.session.start) <= Date.now();
   const canAct = a.status === "confirmed";
-  // The balance is paid at or after the session; the store refuses earlier payments.
-  const canPay = started && (a.status === "confirmed" || a.status === "no_show" || a.status === "completed");
+  // The balance is paid at or after the session; the store refuses earlier payments. Nothing left to pay: no button.
+  const canPay = started && remaining > 0 && (a.status === "confirmed" || a.status === "no_show" || a.status === "completed");
   const payButton = (
     <Button onClick={() => setMode("pay")} leadingIcon={<Icons.Euro />}>
       {t("recordPayment")}
@@ -64,7 +66,7 @@ export function AppointmentSheet({ appointment: a, today, onClose }: { appointme
           <Button variant="secondary" onClick={() => setMode("noshow")}>
             {t("noShow")}
           </Button>
-          {payButton}
+          {canPay && payButton}
         </>
       ) : canPay ? (
         payButton
@@ -173,7 +175,7 @@ export function AppointmentSheet({ appointment: a, today, onClose }: { appointme
           </dl>
           <div className="grid grid-cols-3 gap-2 rounded-md bg-surface-2 p-4 text-center">
             <Money label={t("price")} cents={a.snapshot.priceCents} locale={locale} />
-            <Money label={t("deposit")} cents={a.snapshot.depositCents} locale={locale} />
+            <Money label={t("deposit")} cents={depositPaidCents} locale={locale} />
             <Money label={t("balance")} cents={remaining} locale={locale} />
           </div>
           {a.payments.length > 0 && (
@@ -261,9 +263,9 @@ export function AppointmentSheet({ appointment: a, today, onClose }: { appointme
       {mode === "cancel" && (
         <div className="flex flex-col gap-3 pb-2">
           <p className="text-base">{t("cancelText", { name })}</p>
-          <p className="rounded-md bg-surface-2 p-4 text-sm">
-            {t("refundText", { amount: formatEuro(a.snapshot.depositCents, locale) })}
-          </p>
+          {depositPaidCents > 0 && (
+            <p className="rounded-md bg-surface-2 p-4 text-sm">{t("refundText", { amount: formatEuro(depositPaidCents, locale) })}</p>
+          )}
         </div>
       )}
 

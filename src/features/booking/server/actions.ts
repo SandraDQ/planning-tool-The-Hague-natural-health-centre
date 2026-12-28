@@ -5,6 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { deliverPendingInvoices } from "@/lib/server/invoicing/deliver";
 import { getStore, isPilotMode } from "@/lib/server/data";
+import { sendBookingConfirmation, sendTherapistNewBooking } from "@/lib/email/notify";
 import { getSession } from "@/lib/server/session";
 import type { DomainErrorCode } from "@/lib/domain/store";
 import type { Locale } from "@/lib/domain/types";
@@ -92,8 +93,10 @@ export async function holdBooking(_prev: HoldState, form: FormData): Promise<Hol
       confirmed = false;
       console.error("[booking] pilot confirm failed", errorCode(err) ?? "unknown");
     }
-    if (confirmed) redirect({ href: `/book/confirmed/${appointmentId}`, locale });
-    return { status: "error", values };
+    if (!confirmed) return { status: "error", values };
+    // Never throws; in the test period only the therapists and allowed addresses get real e-mail (D64).
+    await Promise.all([sendBookingConfirmation(store, appointmentId), sendTherapistNewBooking(store, appointmentId)]);
+    redirect({ href: `/book/confirmed/${appointmentId}`, locale });
   }
   redirect({ href: `/book/pay/${appointmentId}`, locale });
   return { status: "idle" };
@@ -120,6 +123,8 @@ export async function demoPaySucceeded(form: FormData) {
     if (status === "error") console.error("[booking] demo confirm failed", errorCode(err) ?? "unknown");
   }
   if (status !== "ok") redirect({ href: { pathname: `/book/pay/${id}`, query: { status } }, locale });
+  // The Mollie webhook will make the same call. Never throws; a mail problem doesn't undo the booking.
+  await Promise.all([sendBookingConfirmation(getStore(), id), sendTherapistNewBooking(getStore(), id)]);
   redirect({ href: `/book/confirmed/${id}`, locale });
 }
 

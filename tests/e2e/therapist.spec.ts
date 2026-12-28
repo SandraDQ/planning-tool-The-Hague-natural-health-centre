@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { addDays, amsDay, mondayOf, nextWeekdayAfterToday, resetDemo, shot, signIn, watchErrors } from "./helpers";
 
 /*
@@ -58,11 +58,28 @@ test.describe("therapist @mobile", () => {
 
   test("record a balance payment", async ({ page }, testInfo) => {
     await signIn(page, "Demo – Anna de Vries");
-    const lastThu = addDays(mondayOf(amsDay()), -4);
-    await openDay(page, lastThu);
-    await page.getByRole("button", { name: APPT }).first().click();
+    // About 3 in 4 past sessions are seeded as paid, and which ones depends on the week:
+    // look through last week's working days (Thu, Tue, Mon) for one with a balance still to pay.
+    const monday = mondayOf(amsDay());
     const sheet = page.getByRole("dialog");
-    await sheet.getByRole("button", { name: "Payment" }).click();
+    const payButton = sheet.getByRole("button", { name: "Payment", exact: true });
+    let card: Locator | undefined;
+    for (const day of [-4, -6, -7].map((n) => addDays(monday, n))) {
+      await openDay(page, day);
+      const cards = page.getByRole("button", { name: APPT });
+      for (let i = 0; i < (await cards.count()) && !card; i++) {
+        await cards.nth(i).click();
+        await expect(sheet).toBeVisible();
+        if (await payButton.count()) card = cards.nth(i);
+        else {
+          await page.keyboard.press("Escape");
+          await expect(sheet).toBeHidden();
+        }
+      }
+      if (card) break;
+    }
+    expect(card, "a past appointment last week with a balance still to pay").toBeDefined();
+    await payButton.click();
     const pay = page.getByRole("dialog", { name: "Record a payment" });
     await expect(pay.getByLabel("Amount")).not.toHaveValue("");
     await pay.getByLabel("Paid with").selectOption({ label: "Cash" });
@@ -71,7 +88,7 @@ test.describe("therapist @mobile", () => {
     await shot(page, "therapist-payment-saved", testInfo);
     // Gap check (dashboards handoff #2): once paid, the sheet should not offer the full balance again.
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: APPT }).first().click();
+    await card!.click();
     const again = page.getByRole("dialog");
     await expect.soft(again.getByText("€0.00"), "still-to-pay is €0.00 after recording the balance").toBeVisible({ timeout: 3000 });
   });

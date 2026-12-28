@@ -5,7 +5,9 @@ import { CopyLink } from "@/features/calendar-feed/CopyLink";
 import { getStore, isPilotMode } from "@/lib/server/data";
 import { formatIban } from "@/lib/iban";
 import type { Id, Session } from "@/lib/domain/types";
+import { readPilotState } from "@/lib/server/pilot/runtime";
 import { loginLinkPath, newLoginLinkAction } from "./actions";
+import { EmailLinkButton } from "./EmailLinkButton";
 
 /** Pilot (D60/D61), admin renter page: the therapist's sign-in link and bank account. */
 export async function RenterAccessCards({ session, therapistId, locale }: { session: Session; therapistId: Id; locale: "nl" | "en" }) {
@@ -17,6 +19,7 @@ export async function RenterAccessCards({ session, therapistId, locale }: { sess
   const path = await loginLinkPath(therapistId, locale);
   const payout = await getStore().admin.getTherapistPayout(session, therapistId);
   const makeNew = newLoginLinkAction.bind(null, therapistId);
+  const email = await readPilotState((s) => s.therapistLoginEmails[therapistId] ?? null);
 
   return (
     <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -28,6 +31,15 @@ export async function RenterAccessCards({ session, therapistId, locale }: { sess
         <div className="mt-4">
           <CopyLink url={`${proto}://${host}${path}`} label={t("label")} copyLabel={t("copy")} copiedLabel={t("copied")} />
         </div>
+        {email && (
+          <div className="mt-4">
+            <EmailLinkButton
+              therapistId={therapistId}
+              label={t("emailButton", { email })}
+              results={{ sent: t("emailSent", { email }), not_sent: t("emailNotSent"), failed: t("emailFailed"), no_address: t("emailFailed") }}
+            />
+          </div>
+        )}
         <h3 className="mt-6 text-base font-bold">{t("newTitle")}</h3>
         <p className="mt-1 text-base text-fg-muted">{t("newText")}</p>
         <form action={makeNew} className="mt-3">

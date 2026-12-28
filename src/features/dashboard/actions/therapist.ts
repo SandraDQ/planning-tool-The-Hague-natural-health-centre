@@ -19,6 +19,7 @@ import type { ManualClientInput } from "@/lib/server/extensions";
 import type { ReserveBlockInput } from "@/lib/domain/store";
 import { deliverPendingInvoices } from "@/lib/server/invoicing/deliver";
 import { run } from "./run";
+import { sendBookingConfirmation } from "@/lib/email/notify";
 import { dayRange } from "../time";
 
 async function therapist() {
@@ -59,6 +60,8 @@ export async function manualSlots(sessionTypeId: Id, day: string) {
 export async function addManualBooking(input: { sessionTypeId: Id; slot: Slot; client: ManualClientInput }) {
   const { session, store } = await therapist();
   const result = await run(() => store.therapist.addManualBooking(session, input));
+  // The sheet promises the client a confirmation when an e-mail address is filled in.
+  if (result.ok && input.client.email) await sendBookingConfirmation(store, result.data.id);
   done();
   return result;
 }
