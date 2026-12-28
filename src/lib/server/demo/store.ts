@@ -35,6 +35,7 @@ import { blockConflicts, checkReleaseBlock, checkReserveBlock, findSlots, occupi
 import { SERIES_HORIZON_WEEKS, materializeSeries } from "./series";
 import type { DemoState } from "./state";
 import { isValidIban, maskIban, normalizeIban } from "@/lib/iban";
+import { createDemoEmailStore } from "./email-store";
 import { MINUTE, addDays, mondayOf, contains, isDate, isTime, isValidInterval, iso, isoWeekday, localDateOf, localToUtcIso, ms, overlaps } from "./time";
 
 /** Longest range findSlots / calendars may ask for in one call. */
@@ -123,6 +124,27 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         ms(x.session.start) < ms(a.session.start) &&
         (x.status === "completed" || x.status === "no_show" || x.status === "confirmed"),
     );
+  }
+
+  /** Client cancellation (own account or signed e-mail link): policy frozen at booking (D6), refund, D18 purge. */
+  function cancelForClient(a: Appointment) {
+    if (!occupies(a)) fail("invalid", "Only held or confirmed appointments can be cancelled");
+    if (ms(a.session.start) <= now()) fail("invalid", "The session has already started");
+    const depositPaidCents = state.appointmentPayment[a.id] ? a.snapshot.depositCents : 0;
+    const terms = cancellationTerms({
+      policy: state.appointmentPolicy[a.id] ?? null,
+      sessionStart: a.session.start,
+      priceCents: a.snapshot.priceCents,
+      depositPaidCents,
+      newClient: isNewClient(a),
+      nowMs: now(),
+    });
+    cancel(a, "client"); // D18: intake purged (cancelled before the start)
+    if (terms.refundCents > 0) {
+      state.refunds.push({ id: randomUUID(), appointmentId: a.id, amountCents: terms.refundCents, reason: "client_cancellation" });
+      onDepositRefunded(state, a, terms.refundCents, now());
+    }
+    return { appointment: clone(a), depositPaidCents, ...terms };
   }
 
   // ---------- authorisation ----------
@@ -304,6 +326,7 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
   // ---------- the store ----------
 
   return {
+    email: createDemoEmailStore(state, { asTherapist, asAdmin }),
     public: {
       async listTherapies() {
         tick();
@@ -433,6 +456,13 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         const a = state.appointments.find((x) => x.id === appointmentId);
         if (!a) fail("not_found");
         if (a!.status === "held") cancel(a!, "payment_failed");
+      },
+
+      async cancelWithLink(appointmentId) {
+        tick();
+        const a = state.appointments.find((x) => x.id === appointmentId);
+        if (!a) fail("not_found");
+        return cancelForClient(a!);
       },
 
       async getAppointment(id) {
@@ -1222,23 +1252,7 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         const a = state.appointments.find((x) => x.id === appointmentId);
         if (!a) fail("not_found");
         if (a!.clientId !== me.id) fail("forbidden");
-        if (!occupies(a!)) fail("invalid", "Only held or confirmed appointments can be cancelled");
-        if (ms(a!.session.start) <= now()) fail("invalid", "The session has already started");
-        const depositPaidCents = state.appointmentPayment[a!.id] ? a!.snapshot.depositCents : 0;
-        const terms = cancellationTerms({
-          policy: state.appointmentPolicy[a!.id] ?? null,
-          sessionStart: a!.session.start,
-          priceCents: a!.snapshot.priceCents,
-          depositPaidCents,
-          newClient: isNewClient(a!),
-          nowMs: now(),
-        });
-        cancel(a!, "client"); // D18: intake purged (cancelled before the start)
-        if (terms.refundCents > 0) {
-          state.refunds.push({ id: randomUUID(), appointmentId: a!.id, amountCents: terms.refundCents, reason: "client_cancellation" });
-          onDepositRefunded(state, a!, terms.refundCents, now());
-        }
-        return { appointment: clone(a!), depositPaidCents, ...terms };
+        return cancelForClient(a!);
       },
       async listMyInvoices(session) {
         const me = asClient(session);
