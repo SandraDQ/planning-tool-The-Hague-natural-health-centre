@@ -170,7 +170,20 @@
     "kor": "Doet mee aan de kleineondernemersregeling (KOR)",
     "korHint": "Geen btw op hun facturen. Controleer dit met hun boekhouder.",
     "saveBusiness": "Bedrijfsgegevens opslaan",
-    "businessSaved": "Bedrijfsgegevens opgeslagen"
+    "businessSaved": "Bedrijfsgegevens opgeslagen",
+    "pilot": {
+      "title": "Inloglink",
+      "text": "Stuur deze persoonlijke link naar de therapeut (bijvoorbeeld via WhatsApp of e-mail). Wie op de link tikt, is ingelogd als deze therapeut. Deel hem dus met niemand anders.",
+      "label": "Persoonlijke inloglink",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "newTitle": "Link kwijt of verkeerd gestuurd?",
+      "newText": "Maak een nieuwe link. De oude link werkt dan niet meer, en de therapeut wordt overal uitgelogd.",
+      "newButton": "Nieuwe link maken",
+      "bankTitle": "Bankrekening",
+      "bankNone": "De therapeut heeft nog geen bankrekening ingevuld.",
+      "bankHolder": "Ten name van"
+    }
   },
   "rent": {
     "title": "Huur",

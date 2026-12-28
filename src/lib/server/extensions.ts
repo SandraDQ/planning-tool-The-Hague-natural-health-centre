@@ -103,6 +103,17 @@ export interface TherapistExtras {
   listOutstanding(session: Session): Promise<OutstandingSession[]>;
   /** Issues (and queues for e-mail) the final invoice before the balance is paid. Idempotent. */
   sendFinalInvoice(session: Session, appointmentId: Id): Promise<Invoice>;
+  /** Own bank account (D61), masked ("NL** **** **** **** 4300"); null when not given yet. */
+  getMyPayout(session: Session): Promise<PayoutMasked | null>;
+  /** Saves the own bank account. IBAN is checked (mod-97); "invalid" on a typo. Returns the masked form. */
+  setMyPayout(session: Session, input: { iban: string; accountHolder: string }): Promise<PayoutMasked>;
+}
+
+/** A therapist's bank account as the therapist sees it after saving (D61). */
+export interface PayoutMasked {
+  accountHolder: string;
+  ibanMasked: string;
+  updatedAt: string;
 }
 
 export interface AdminExtras {
@@ -120,6 +131,12 @@ export interface AdminExtras {
   sendRentInvoices(session: Session, invoiceIds: Id[]): Promise<Invoice[]>;
   /** Marks an issued rent invoice paid on a date, or unpaid again (null). */
   setRentInvoicePaid(session: Session, invoiceId: Id, paidOn: string | null): Promise<Invoice>;
+  /** A therapist's bank account in full (D61), admin only; null when not given yet. */
+  getTherapistPayout(session: Session, therapistId: Id): Promise<{ accountHolder: string; iban: string; updatedAt: string } | null>;
+  /** Current version of a therapist's personal sign-in link (pilot, D60). */
+  loginLinkVersion(session: Session, therapistId: Id): Promise<number>;
+  /** Makes a new sign-in link: the old link and every session it opened stop working. */
+  newLoginLink(session: Session, therapistId: Id): Promise<number>;
 }
 
 /** Signed-in client ("/account"). */

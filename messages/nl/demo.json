@@ -2,5 +2,9 @@
   "banner": {
     "label": "Demo",
     "text": "testgegevens, niets is echt."
+  },
+  "pilotBanner": {
+    "label": "Testfase",
+    "text": "alleen voor therapeuten. Wat u invult wordt bewaard; betalingen en e-mails zijn nog niet echt."
   }
 }

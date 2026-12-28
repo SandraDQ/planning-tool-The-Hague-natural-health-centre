@@ -2,5 +2,9 @@
   "banner": {
     "label": "Demo",
     "text": "test data, nothing is real."
+  },
+  "pilotBanner": {
+    "label": "Test period",
+    "text": "for therapists only. What you enter is saved; payments and e-mails are not real yet."
   }
 }
