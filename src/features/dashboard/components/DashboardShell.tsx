@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/design-system";
 import { signOutAction } from "@/lib/server/auth-actions";
 import { Welcome } from "@/features/onboarding/Welcome";
+import { GuidedTour } from "@/features/onboarding/GuidedTour";
 
 /**
  * Chrome for the admin portal and the therapist dashboard: demo banner, a slim
@@ -34,6 +35,7 @@ export async function DashboardShell({
   const tc = await getTranslations(`${area}.shell`);
   const ti = await getTranslations("invoices");
   const tb = await getTranslations("books");
+  const to = await getTranslations("onboarding.centre");
 
   const items: AppNavItem[] =
     area === "admin"
@@ -49,12 +51,16 @@ export async function DashboardShell({
           { href: "/admin/therapies", label: t("nav.therapies"), icon: <Icons.Leaf /> },
         ]
       : [
-          { href: "/therapist", label: t("nav.calendar"), icon: <Icons.CalendarIcon />, match: "exact" },
-          { href: "/therapist/blocks", label: t("nav.blocks"), icon: <Icons.Layers /> },
+          { href: "/therapist", label: t("nav.calendar"), icon: <Icons.CalendarIcon />, match: "exact", tourId: "nav-calendar" },
+          { href: "/therapist/blocks", label: t("nav.blocks"), icon: <Icons.Layers />, tourId: "nav-blocks" },
+          { href: "/therapist/centre", label: to("nav"), icon: <Icons.Users />, tourId: "nav-centre" },
           { href: "/therapist/invoices", label: ti("therapist.nav"), icon: <Icons.Euro /> },
           { href: "/therapist/books", label: tb("nav"), icon: <Icons.Receipt /> },
-          { href: "/therapist/settings", label: t("nav.settings"), icon: <Icons.Sliders /> },
+          { href: "/therapist/settings", label: t("nav.settings"), icon: <Icons.Sliders />, tourId: "nav-settings" },
         ];
+  // The phone tab bar keeps five tabs; "Who is where" sits in the phone menu instead (D51).
+  const phoneMenu = area === "admin" ? items : items.filter((i) => i.href === "/therapist/centre");
+  const tabBar = items.filter((i) => i.href !== "/therapist/centre");
 
   const home = area === "admin" ? "/admin" : "/therapist";
 
@@ -106,7 +112,8 @@ export async function DashboardShell({
             <LanguageSwitch />
             <div className="lg:hidden">
               <HeaderMenu
-                nav={area === "admin" ? items.map(({ href, label }) => ({ href, label })) : []}
+                nav={phoneMenu.map(({ href, label }) => ({ href, label }))}
+                tourId={area === "therapist" ? "menu" : undefined}
                 extra={
                   <>
                     <p className="px-2 pb-1 text-sm text-fg-muted">{tc("signedInAs", { name: displayName })}</p>
@@ -128,7 +135,12 @@ export async function DashboardShell({
         </div>
         {children}
       </main>
-      {area === "therapist" && <BottomNav items={items} label={tc("menu")} />}
+      {area === "therapist" && <BottomNav items={tabBar} label={tc("menu")} />}
+      {area === "therapist" && (
+        <Suspense fallback={null}>
+          <GuidedTour />
+        </Suspense>
+      )}
     </ToastProvider>
   );
 }

@@ -1,0 +1,78 @@
+{
+  "therapies": {
+    "title": "Je therapieën",
+    "lead": "Vink de therapieën aan die je geeft. Cliënten vinden je hiermee op de website, en je kiest er één bij elke behandeling.",
+    "legend": "Therapieën die je geeft",
+    "inUse": "Hoort bij je behandeling ‘{name}’. Archiveer die behandeling eerst als je deze wilt weghalen.",
+    "save": "Mijn therapieën opslaan",
+    "saved": "Je therapieën zijn opgeslagen",
+    "noneError": "Vink minstens één therapie aan.",
+    "missing": "Staat je therapie er niet bij? Bel <phone></phone> of mail <email></email>, dan voegen we hem toe."
+  },
+  "servicesNeedTherapies": {
+    "title": "Kies eerst je therapieën",
+    "text": "Elke behandeling hoort bij een van je therapieën. Kies die eerst; het duurt een minuutje.",
+    "button": "Mijn therapieën kiezen"
+  },
+  "centre": {
+    "nav": "Wie zit waar",
+    "title": "Wie zit waar",
+    "lead": "Zie welke collega in welke kamer zit. Je ziet alleen namen en tijden, nooit cliënten of afspraken.",
+    "dayLabel": "Kies een dag",
+    "prevWeek": "Vorige week",
+    "nextWeek": "Volgende week",
+    "thisWeek": "Deze week",
+    "today": "Vandaag",
+    "roomsTitle": "De kamers op {day}",
+    "roomNumber": "Kamer {number}",
+    "ownRoom": "Eigen kamer van {name}",
+    "ownRoomYou": "Je eigen kamer",
+    "everyDay": "Elke dag",
+    "shared": "Gedeelde kamer: collega's reserveren hem per blok",
+    "free": "Vrij",
+    "you": "Jij",
+    "noBlockTimes": "Voor deze kamer zijn geen bloktijden ingesteld.",
+    "colleaguesTitle": "Je collega's",
+    "colleaguesLead": "Iedereen die in het centrum werkt, met hun therapieën en kamer.",
+    "noTherapies": "Nog geen therapieën",
+    "usesShared": "Werkt in de gedeelde kamers",
+    "hasRoom": "Eigen kamer: {rooms}",
+    "blocksButton": "Kamerblok reserveren",
+    "tourButton": "Rondleiding van 2 minuten"
+  },
+  "tour": {
+    "label": "Rondleiding door je praktijk",
+    "stepOf": "Stap {n} van {total}",
+    "back": "Terug",
+    "next": "Volgende",
+    "done": "Rondleiding afronden",
+    "skip": "Rondleiding stoppen",
+    "start": "Rondleiding van 2 minuten",
+    "steps": {
+      "welcome": {
+        "title": "Welkom! We kijken even rond",
+        "text": "Deze korte rondleiding laat zien waar alles staat. Het duurt ongeveer twee minuten. Je kunt altijd stoppen en later opnieuw beginnen."
+      },
+      "calendar": {
+        "title": "Je agenda",
+        "text": "Hier zie je je afspraken van vandaag en deze week. Tik op een afspraak voor de details, of zet zelf een afspraak in."
+      },
+      "blocks": {
+        "title": "Kamerblokken",
+        "text": "Reserveer een kamer voor de tijden waarop je wilt werken. Cliënten kunnen je dan online boeken binnen die tijden."
+      },
+      "centre": {
+        "title": "Wie zit waar",
+        "text": "Zie welke collega in welke kamer zit, op elke dag. Op een telefoon vind je dit onder de menuknop rechtsboven."
+      },
+      "settings": {
+        "title": "Instellingen",
+        "text": "Kies je therapieën, voeg je behandelingen en prijzen toe en stel je tijden in. De lijst ‘Je praktijk instellen’ laat zien wat er nog moet."
+      },
+      "help": {
+        "title": "Hulp is altijd dichtbij",
+        "text": "Het welkomstbericht, of de knop Uitleg als je het bericht hebt verborgen, brengt deze rondleiding terug. Loop je vast? Bel {phone}, dan helpen we je."
+      }
+    }
+  }
+}

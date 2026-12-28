@@ -141,3 +141,11 @@ export async function deleteTimeOff(timeOffId: Id) {
   done();
   return result;
 }
+
+/** The therapist's own therapies (D49). */
+export async function saveMyTherapies(therapyIds: Id[]) {
+  const { session, store } = await therapist();
+  const result = await run(() => store.therapist.setMyTherapies(session, therapyIds));
+  done();
+  return result;
+}

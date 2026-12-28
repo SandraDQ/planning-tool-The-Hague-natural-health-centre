@@ -646,6 +646,42 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
           .map((b) => ({ id: b.id, roomId: b.roomId, period: clone(b.period), mine: b.therapistId === me.id }));
       },
       // ----- extras (see ../extensions.ts) -----
+      async setMyTherapies(session, therapyIds) {
+        const me = asTherapist(session);
+        if (!Array.isArray(therapyIds) || therapyIds.length > 50 || !therapyIds.every((id) => typeof id === "string")) fail("invalid");
+        const wanted = [...new Set(therapyIds)];
+        // Only therapies the centre shows; ones already chosen stay allowed even if the centre hid them since.
+        if (!wanted.every((id) => state.therapies.some((t) => t.id === id && (t.active || me.therapyIds.includes(id))))) fail("invalid", "Unknown therapy");
+        const inUse = state.services.filter((s) => s.therapistId === me.id && !s.archived).map((s) => s.therapyId);
+        if (!inUse.every((id) => wanted.includes(id))) fail("invalid", "A therapy that one of your treatments uses can't be removed");
+        me.therapyIds = wanted;
+        if (me.onboardingStatus === "invited") me.onboardingStatus = "in_progress";
+        return clone(me);
+      },
+      async whoIsWhere(session, range) {
+        const me = asTherapist(session);
+        checkRange(range);
+        const rooms = state.rooms.filter((r) => r.active).sort((a, b) => a.number - b.number);
+        const shared = new Set(rooms.filter((r) => r.kind === "shared").map((r) => r.id));
+        // Colleagues who have started; an invited therapist who hasn't logged in yet isn't shown to others.
+        const people = state.therapists.filter((t) => t.id === me.id || t.onboardingStatus !== "invited");
+        return {
+          rooms: clone(rooms),
+          colleagues: people
+            .map((t) => ({
+              id: t.id,
+              displayName: t.displayName,
+              therapyIds: [...t.therapyIds],
+              privateRoomIds: rooms.filter((r) => r.kind === "private" && r.privateTherapistId === t.id).map((r) => r.id),
+              me: t.id === me.id,
+            }))
+            .sort((a, b) => a.displayName.localeCompare(b.displayName)),
+          blocks: state.blocks
+            .filter((b) => b.status === "reserved" && shared.has(b.roomId) && overlaps(b.period, range))
+            .sort((a, b) => ms(a.period.start) - ms(b.period.start))
+            .map((b) => ({ id: b.id, roomId: b.roomId, period: clone(b.period), therapistId: b.therapistId })),
+        };
+      },
       async listMySessionTypes(session) {
         const me = asTherapist(session);
         const own = new Set(state.services.filter((s) => s.therapistId === me.id).map((s) => s.id));

@@ -1,0 +1,78 @@
+{
+  "therapies": {
+    "title": "Your therapies",
+    "lead": "Tick the therapies you offer. Clients use these to find you on the website, and you'll pick one for each treatment.",
+    "legend": "Therapies you offer",
+    "inUse": "Used by your treatment “{name}”. Archive that treatment first if you want to remove this one.",
+    "save": "Save my therapies",
+    "saved": "Your therapies are saved",
+    "noneError": "Tick at least one therapy.",
+    "missing": "Is your therapy not in the list? Call <phone></phone> or email <email></email> and we'll add it for you."
+  },
+  "servicesNeedTherapies": {
+    "title": "First choose your therapies",
+    "text": "Each treatment belongs to one of your therapies. Choose them first; it takes a minute.",
+    "button": "Choose my therapies"
+  },
+  "centre": {
+    "nav": "Who is where",
+    "title": "Who is where",
+    "lead": "See which colleague uses which room. You only see names and times, never clients or appointments.",
+    "dayLabel": "Choose a day",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "today": "Today",
+    "roomsTitle": "The rooms on {day}",
+    "roomNumber": "Room {number}",
+    "ownRoom": "{name}'s own room",
+    "ownRoomYou": "Your own room",
+    "everyDay": "Every day",
+    "shared": "Shared room: colleagues reserve it per block",
+    "free": "Free",
+    "you": "You",
+    "noBlockTimes": "No block times set for this room.",
+    "colleaguesTitle": "Your colleagues",
+    "colleaguesLead": "Everyone who works at the centre, with their therapies and room.",
+    "noTherapies": "No therapies yet",
+    "usesShared": "Works in the shared rooms",
+    "hasRoom": "Own room: {rooms}",
+    "blocksButton": "Reserve a room block",
+    "tourButton": "Take the 2-minute tour"
+  },
+  "tour": {
+    "label": "Tour of your practice",
+    "stepOf": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "done": "Finish the tour",
+    "skip": "Stop the tour",
+    "start": "Take the 2-minute tour",
+    "steps": {
+      "welcome": {
+        "title": "Welcome! Let's look around",
+        "text": "This short tour shows where everything is. It takes about two minutes. You can stop at any time and start it again later."
+      },
+      "calendar": {
+        "title": "Your calendar",
+        "text": "Here you see your appointments for today and this week. Tap an appointment to see the details, or add a booking yourself."
+      },
+      "blocks": {
+        "title": "Room blocks",
+        "text": "Reserve a room for the times you want to work. Clients can then book you online in those times."
+      },
+      "centre": {
+        "title": "Who is where",
+        "text": "See which colleague is in which room, on any day. On a phone you find it under the menu button at the top right."
+      },
+      "settings": {
+        "title": "Settings",
+        "text": "Choose your therapies, add your treatments and prices, and set your times. The setup list tells you what's still left."
+      },
+      "help": {
+        "title": "Help is always close",
+        "text": "The welcome message, or the Help button once you've hidden it, brings this tour back. Stuck? Call {phone} and we'll help you."
+      }
+    }
+  }
+}

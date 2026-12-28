@@ -112,7 +112,7 @@
     "lead": "The therapists who rent rooms at the centre.",
     "invite": "Invite therapist",
     "inviteTitle": "Invite a therapist",
-    "inviteText": "They get an e-mail with a link to set up their account. (Demo: no e-mail is sent.)",
+    "inviteText": "They get an e-mail with a link to set up their account and choose their therapies. (Demo: no e-mail is sent.)",
     "sendInvite": "Send invite",
     "invited": "Invitation ready",
     "invitedText": "In the real app, {email} gets the invitation by e-mail.",
@@ -133,7 +133,9 @@
       "invited": "Invited",
       "in_progress": "Setting up",
       "complete": "Ready"
-    }
+    },
+    "therapiesOptional": "Therapies (optional)",
+    "therapiesHint": "The therapist can choose these themselves when they set up their practice."
   },
   "renter": {
     "back": "All renters",

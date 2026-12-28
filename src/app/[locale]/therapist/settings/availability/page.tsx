@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getStore } from "@/lib/server/data";
 import { requireRole } from "@/lib/server/session";
+import { SetupNext } from "@/features/onboarding/SetupNext";
 import { DashboardPage } from "@/features/dashboard/components/Page";
 import { SettingsHeader } from "@/features/dashboard/therapist/SettingsHeader";
 import { AvailabilityEditor } from "@/features/dashboard/therapist/AvailabilityEditor";
@@ -28,6 +29,7 @@ export default async function TherapistAvailabilityPage({ params }: { params: Pr
         hasPrivateRoom={rooms.some((r) => r.kind === "private" && r.privateTherapistId === me.id)}
         today={todayLocal()}
       />
+      <SetupNext session={session} current="times" />
     </DashboardPage>
   );
 }
