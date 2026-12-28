@@ -126,7 +126,9 @@ function MenuRow({ item, therapist }: { item: MenuEntry; therapist: MenuTherapis
   const withName = therapist ? item.therapistName : null;
   const subLine = therapist ? [item.serviceName, sub].filter(Boolean).join(" · ") : sub;
   const depositLine =
-    balance > 0
+    item.depositCents === 0
+      ? t("choose.payAtVisit", { price: euro(item.priceCents) })
+      : balance > 0
       ? t("choose.deposit", { deposit: euro(item.depositCents), balance: euro(balance) })
       : t("choose.depositFull", { deposit: euro(item.depositCents) });
   // The name holds all visible text in reading order (WCAG 2.5.3 label in name), led by "Choose".

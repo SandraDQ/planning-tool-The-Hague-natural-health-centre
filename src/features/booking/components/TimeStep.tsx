@@ -138,7 +138,7 @@ export function TimeStep({
           <div className="min-w-0 flex-1" aria-live="polite">
             <p className="truncate text-sm font-bold text-fg first-letter:uppercase">{chosenText}</p>
             <p className="text-sm text-fg-muted">
-              {tb("summary.depositNow")} {euro(summary.depositCents)}
+              {summary.depositCents === 0 ? `${tb("pilot.atVisit")} ${euro(summary.priceCents)}` : `${tb("summary.depositNow")} ${euro(summary.depositCents)}`}
             </p>
           </div>
           {continueButton("lg")}

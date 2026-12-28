@@ -48,7 +48,9 @@ export function DetailsForm({
   signedInName,
   therapistName,
   policyText,
+  noDeposit = false,
 }: {
+  noDeposit?: boolean;
   sessionTypeId: string;
   start: string;
   prefill: Partial<DetailsValues> | null;
@@ -57,6 +59,7 @@ export function DetailsForm({
   policyText: string | null;
 }) {
   const t = useTranslations("booking.details");
+  const tp = useTranslations("booking.pilot");
   const locale = useLocale();
   const [state, dispatch, pending] = useActionState<HoldState, FormData>(holdBooking, { status: "idle" });
   const [values, setValues] = useState<DetailsValues>({ ...emptyDetails, ...(prefill ?? {}) });
@@ -318,7 +321,7 @@ export function DetailsForm({
       </section>
 
       <Button type="submit" size="lg" fullWidth disabled={pending} aria-busy={pending} className="sm:w-auto sm:self-start">
-        {pending ? t("submitting") : t("submit")}
+        {pending ? t("submitting") : noDeposit ? tp("submit") : t("submit")}
       </Button>
     </form>
   );

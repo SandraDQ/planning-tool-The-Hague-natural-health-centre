@@ -118,6 +118,20 @@ describe("booking: hold and confirm", () => {
     expect(await code(store.booking.confirmPayment(held.id, "tr_demo_other"))).toBe("invalid");
   });
 
+  it("pilot: confirm without a deposit records no payment and no invoice (D62)", async () => {
+    const { store, state } = setup();
+    const slot = await firstSlot(store);
+    const held = await store.booking.holdSlot({ sessionTypeId: "st-daan-60", slot, client: guest, intake });
+    const invoicesBefore = state.invoices.length;
+    const confirmed = await store.booking.confirmWithoutDeposit(held.id);
+    expect(confirmed.status).toBe("confirmed");
+    expect(confirmed.holdExpiresAt).toBeNull();
+    expect(state.appointmentPayment[held.id]).toBeUndefined();
+    expect(state.invoices.length).toBe(invoicesBefore);
+    expect(await store.booking.confirmWithoutDeposit(held.id)).toEqual(confirmed);
+    expect(await code(store.booking.confirmPayment(held.id, "tr_x"))).toBe("invalid");
+  });
+
   it("a taken slot cannot be held twice and disappears from findSlots", async () => {
     const { store } = setup();
     const slot = await firstSlot(store);

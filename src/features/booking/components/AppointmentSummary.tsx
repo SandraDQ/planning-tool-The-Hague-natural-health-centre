@@ -19,6 +19,7 @@ export function AppointmentSummary({
   data,
   start,
   paid,
+  noDeposit = false,
   showNotes = true,
   footer,
   headingLevel = "h2",
@@ -28,6 +29,8 @@ export function AppointmentSummary({
   start: string | null;
   /** True once the deposit is paid. */
   paid?: boolean;
+  /** Pilot test period (D62): no deposit, everything is paid at the appointment. */
+  noDeposit?: boolean;
   showNotes?: boolean;
   footer?: ReactNode;
   headingLevel?: "h2" | "h3";
@@ -36,6 +39,8 @@ export function AppointmentSummary({
   const format = useFormatter();
   const euro = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
   const balance = Math.max(0, data.priceCents - data.depositCents);
+  // No deposit (pilot test period, D62): the whole price is paid at the appointment.
+  const atVisit = noDeposit || data.depositCents === 0;
   const H = headingLevel;
   const when = start
     ? t("time.selected", {
@@ -81,22 +86,34 @@ export function AppointmentSummary({
           <dt className="text-fg-muted">{t("summary.price")}</dt>
           <dd className="tabular-nums">{euro(data.priceCents)}</dd>
         </div>
-        <div className="flex justify-between gap-4 font-bold">
-          <dt>{paid ? t("summary.depositPaid") : t("summary.depositNow")}</dt>
-          <dd className="tabular-nums">{euro(data.depositCents)}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-fg-muted">{t("summary.balance")}</dt>
-          <dd className="tabular-nums">{euro(balance)}</dd>
-        </div>
+        {atVisit ? (
+          <>
+            <div className="flex justify-between gap-4 font-bold">
+              <dt>{t("pilot.atVisit")}</dt>
+              <dd className="tabular-nums">{euro(data.priceCents)}</dd>
+            </div>
+            <p className="text-sm text-fg-muted">{t("pilot.noDeposit")}</p>
+          </>
+        ) : (
+          <>
+            <div className="flex justify-between gap-4 font-bold">
+              <dt>{paid ? t("summary.depositPaid") : t("summary.depositNow")}</dt>
+              <dd className="tabular-nums">{euro(data.depositCents)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-fg-muted">{t("summary.balance")}</dt>
+              <dd className="tabular-nums">{euro(balance)}</dd>
+            </div>
+          </>
+        )}
       </dl>
-      {showNotes && (
+      {showNotes && !atVisit && (
         <ul className="flex flex-col gap-2 rounded-md bg-surface-2 p-4 text-sm text-fg-muted">
           <li className="flex gap-2">
             <Icons.Check className="size-4 shrink-0 translate-y-0.5 text-success" />
             {t("summary.balanceNote")}
           </li>
-          {!paid && (
+          {!paid && !noDeposit && (
             <li className="flex gap-2">
               <Icons.Check className="size-4 shrink-0 translate-y-0.5 text-success" />
               {t("summary.hold")}

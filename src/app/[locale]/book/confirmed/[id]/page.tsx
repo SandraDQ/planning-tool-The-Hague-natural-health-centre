@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ButtonLink, Card, Icons, siteContact } from "@/design-system";
 import { redirect } from "@/i18n/navigation";
-import { getStore, isDemoMode } from "@/lib/server/data";
+import { getStore, isDemoMode, isPilotMode } from "@/lib/server/data";
 import { getSession } from "@/lib/server/session";
 import { AppointmentSummary } from "@/features/booking/components/AppointmentSummary";
 import { ClearDraft } from "@/features/booking/components/ClearDraft";
@@ -29,6 +29,7 @@ export default async function BookConfirmedPage({ params }: Props) {
   const t = await getTranslations("booking.confirmed");
   const tp = await getTranslations("booking.details");
   const format = await getFormatter();
+  const tpl = await getTranslations("booking.pilot");
 
   let appointment;
   try {
@@ -45,6 +46,8 @@ export default async function BookConfirmedPage({ params }: Props) {
     getSession(),
   ]);
   const s = appointment.snapshot;
+  // Pilot test period (D62): booked without a deposit, everything is paid at the appointment.
+  const noDeposit = isPilotMode();
   const name = therapist?.displayName ?? "";
   const balance = format.number(Math.max(0, s.priceCents - s.depositCents) / 100, { style: "currency", currency: "EUR" });
   const signedIn = session?.role === "client";
@@ -70,13 +73,13 @@ export default async function BookConfirmedPage({ params }: Props) {
               <p className="mt-2 text-base">{firstName ? t("intro", { name: firstName }) : t("introNoName")}</p>
               <p className="mt-1 text-base text-fg-muted">
                 {t("emailNote")}
-                {isDemoMode() && <span className="block text-sm">{t("demoEmail")}</span>}
+                {isDemoMode() && <span className="block text-sm">{noDeposit ? tpl("noEmail") : t("demoEmail")}</span>}
               </p>
             </div>
           </div>
 
           <div className="lg:hidden">
-            <AppointmentSummary data={summaryData()} start={appointment.session.start} paid showNotes={false} />
+            <AppointmentSummary data={summaryData()} start={appointment.session.start} paid={!noDeposit} noDeposit={noDeposit} showNotes={false} />
           </div>
 
           <section aria-labelledby="next-title">
@@ -84,7 +87,12 @@ export default async function BookConfirmedPage({ params }: Props) {
               {t("nextTitle")}
             </h2>
             <ol className="mt-3 flex flex-col gap-3">
-              {[t("next1"), t("next2", { name }), t("next3", { hours: therapist?.reminderHours ?? 24 }), t("next4", { balance })].map((line, i) => (
+              {[
+                noDeposit ? tpl("next1") : t("next1"),
+                t("next2", { name }),
+                t("next3", { hours: therapist?.reminderHours ?? 24 }),
+                noDeposit ? tpl("next4", { price: format.number(s.priceCents / 100, { style: "currency", currency: "EUR" }) }) : t("next4", { balance }),
+              ].map((line, i) => (
                 <li key={i} className="flex gap-3 text-base">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft font-heading text-sm text-accent-strong" aria-hidden="true">
                     {i + 1}
@@ -142,7 +150,7 @@ export default async function BookConfirmedPage({ params }: Props) {
         </div>
 
         <aside className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
-          <AppointmentSummary data={summaryData()} start={appointment.session.start} paid showNotes={false} />
+          <AppointmentSummary data={summaryData()} start={appointment.session.start} paid={!noDeposit} noDeposit={noDeposit} showNotes={false} />
         </aside>
       </div>
     </div>
