@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/feedback/export?locale=nl → all feedback as a spreadsheet (CSV), for the review
- * one month after launch (D49). Admin only; anyone else gets "not found".
+ * one month after launch (D56). Admin only; anyone else gets "not found".
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);

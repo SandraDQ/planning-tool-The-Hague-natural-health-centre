@@ -6,7 +6,7 @@ import { createMemoryFeedbackStore, demoFeedbackSeed, type FeedbackStore } from 
 export type { FeedbackStore } from "./store";
 
 // Open demo: one in-memory list per server process, on globalThis so dev hot reloads keep
-// it. It is NOT lasting: a redeploy or a new serverless instance starts empty (D49).
+// it. It is NOT lasting: a redeploy or a new serverless instance starts empty (D56).
 const KEY = Symbol.for("thnhc.feedback.runtime");
 type WithRuntime = typeof globalThis & { [KEY]?: FeedbackStore };
 

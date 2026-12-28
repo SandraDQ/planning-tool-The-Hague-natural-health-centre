@@ -1,4 +1,4 @@
--- Feedback about the web app (D49): only the server writes it; only the admin
+-- Feedback about the web app (D56): only the server writes it; only the admin
 -- (with 2FA) reads it and changes status/note; old feedback is purged.
 begin;
 select tests.setup();

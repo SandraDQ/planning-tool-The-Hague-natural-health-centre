@@ -22,7 +22,7 @@ const text = (form: FormData, name: string) => {
   return typeof v === "string" ? v : "";
 };
 
-/** Public: anyone may send feedback, signed in or not (D49). */
+/** Public: anyone may send feedback, signed in or not (D56). */
 export async function sendFeedback(_prev: SendFeedbackState, form: FormData): Promise<SendFeedbackState> {
   // Hidden "website" field: people never fill it in, simple spam bots do. Pretend it worked.
   if (text(form, "website")) return { status: "sent" };

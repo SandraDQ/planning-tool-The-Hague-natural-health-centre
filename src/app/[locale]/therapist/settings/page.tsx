@@ -11,13 +11,21 @@ export default async function TherapistSettingsPage({ params }: { params: Promis
   setRequestLocale(locale);
   const session = await requireRole("therapist", locale);
   const t = await getTranslations("therapist.settings");
-  const [business, setup, ts] = await Promise.all([getStore().therapist.getMyBusiness(session), therapistSetup(session), getTranslations("setup")]);
+  const [business, setup, ts, to, tb] = await Promise.all([
+    getStore().therapist.getMyBusiness(session),
+    therapistSetup(session),
+    getTranslations("setup"),
+    getTranslations("onboarding.therapies"),
+    getTranslations("onboarding.bank"),
+  ]);
 
   const sections = [
     { href: "/therapist/setup", icon: <Icons.Check />, title: ts("menuTitle"), text: ts("menuText", { done: setup.done, total: setup.total }) },
-    { href: "/therapist/settings/services", icon: <Icons.Leaf />, title: t("services"), text: t("servicesText") },
+    { href: "/therapist/settings/therapies", icon: <Icons.Leaf />, title: to("title"), text: t("therapiesText") },
+    { href: "/therapist/settings/services", icon: <Icons.Euro />, title: t("services"), text: t("servicesText") },
     { href: "/therapist/settings/availability", icon: <Icons.Clock />, title: t("availability"), text: t("availabilityText") },
     { href: "/therapist/settings/policy", icon: <Icons.Info />, title: t("policy"), text: t("policyText") },
+    { href: "/therapist/settings/bank", icon: <Icons.Bank />, title: tb("title"), text: tb("menuText") },
     { href: "/therapist/settings/profile", icon: <Icons.User />, title: t("profile"), text: t("profileText") },
     { href: "/therapist/settings/calendar", icon: <Icons.CalendarIcon />, title: t("calendarLink"), text: t("calendarLinkText") },
   ];

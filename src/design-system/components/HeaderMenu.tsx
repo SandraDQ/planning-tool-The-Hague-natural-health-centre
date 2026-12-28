@@ -12,15 +12,15 @@ export type NavItem = { href: string; label: string };
 
 /**
  * Phone navigation: a menu button that opens the links in a bottom sheet.
- * `extra` is shown under the links (e.g. log in + language switch).
+ * `extra` is shown under the links (e.g. log in + language switch). `tourId` lets a guided tour point at the button.
  */
-export function HeaderMenu({ nav, extra, className }: { nav: NavItem[]; extra?: ReactNode; className?: string }) {
+export function HeaderMenu({ nav, extra, className, tourId }: { nav: NavItem[]; extra?: ReactNode; className?: string; tourId?: string }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("design.ui");
   const pathname = usePathname();
   return (
     <>
-      <IconButton aria-label={t("menu")} aria-expanded={open} onClick={() => setOpen(true)} className={className}>
+      <IconButton aria-label={t("menu")} aria-expanded={open} onClick={() => setOpen(true)} className={className} data-tour={tourId}>
         <Menu />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("menu")}>

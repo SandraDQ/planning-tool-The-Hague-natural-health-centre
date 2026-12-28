@@ -204,7 +204,7 @@ test.describe("therapist @mobile", () => {
     await expect(page.getByText("Coming soon")).toBeVisible();
     await shot(page, "therapist-setup", testInfo);
     await page.getByRole("link", { name: /^(Add a treatment|View or change)$/ }).first().click();
-    await expect(page).toHaveURL(/\/en\/therapist\/settings\/profile$|\/en\/therapist\/settings\/services$/);
+    await expect(page).toHaveURL(/\/en\/therapist\/settings\/(therapies|profile|services)$/);
     expect(errors).toEqual([]);
   });
 });

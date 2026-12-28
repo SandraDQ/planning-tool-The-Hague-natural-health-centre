@@ -194,7 +194,7 @@ Each phase ends with its gate from Section 14. I stop and ask you at every gate 
 | 7 | Room rent, financial dashboard, Moneybird + bank (sandbox) | payments-invoicing, finance-dashboard | Test month reconciles with a hand calculation |
 | 8 | Website rebuild NL/EN, onboarding wizards, tours, help | site-rebuilder, onboarding-docs, design-system | 👤 You approve the site · setup < 15 min · booking < 2 min |
 | 9 | Go-live: live keys, therapist onboarding, domain move | devops-domain, privacy-security-reviewer | Security sign-off · real €1 deposit refunded · DNS/email checklist |
-| 10 | **Launch + 1 month: feedback review** (D50), planned end of February 2027 | qa, the agent that owns each screen | 👤 You and Claude go through Admin → Feedback (New and To fix), fix the bugs and mistakes, and mark them Fixed |
+| 10 | **Launch + 1 month: feedback review** (D57), planned end of February 2027 | qa, the agent that owns each screen | 👤 You and Claude go through Admin → Feedback (New and To fix), fix the bugs and mistakes, and mark them Fixed |
 
 **After you approve this plan**, I'll create the 14 agents in `.claude/agents/` (Section 13) and start Phase 2.
 

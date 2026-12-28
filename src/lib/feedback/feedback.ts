@@ -1,4 +1,4 @@
-// Feedback about the web app (D49): anyone can send a short message from the Help card or
+// Feedback about the web app (D56): anyone can send a short message from the Help card or
 // /feedback; the admin reads it on /admin/feedback and goes through it in the review a
 // month after launch (PLAN.md, "Launch + 1 month"). Pure types and checks, no storage.
 

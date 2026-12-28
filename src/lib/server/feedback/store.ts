@@ -1,4 +1,4 @@
-// Feedback storage (D49). Its own small store, apart from the main DataStore, so that the
+// Feedback storage (D56). Its own small store, apart from the main DataStore, so that the
 // demo "reset" button never throws away what people sent in. Demo: in memory, lost on
 // redeploy. Supabase: table public.feedback (migration 20261228000001_feedback.sql).
 

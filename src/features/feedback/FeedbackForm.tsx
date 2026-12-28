@@ -7,7 +7,7 @@ import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX } from "@/lib/feedback/feedback";
 import { sendFeedback, type SendFeedbackState } from "./actions";
 
 /**
- * Feedback form (D49). Large text and one clear button (D30). It says before sending what
+ * Feedback form (D56). Large text and one clear button (D30). It says before sending what
  * happens with the message; health details are asked not to be written here.
  */
 export function FeedbackForm({ from, backHref }: { from: string | null; backHref: string }) {

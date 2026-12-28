@@ -13,6 +13,16 @@
   "change": "View or change",
   "help": "Stuck? Call <phone></phone> and we'll do it together.",
   "steps": {
+    "tour": {
+      "title": "Take the 2-minute tour",
+      "text": "A short walk through your practice: where your calendar, rooms, colleagues and settings are.",
+      "button": "Start the tour"
+    },
+    "therapies": {
+      "title": "Your therapies",
+      "text": "Tick the therapies you offer, such as massage or reiki. Clients use these to find you.",
+      "button": "Choose your therapies"
+    },
     "profile": {
       "title": "Your profile",
       "text": "A short introduction in Dutch and English, so clients get to know you.",
@@ -33,6 +43,11 @@
       "text": "Decide how long before an appointment clients can cancel for free. Clients see this before they pay.",
       "button": "Set your rules"
     },
+    "bank": {
+      "title": "Your bank account",
+      "text": "Your IBAN, so the centre knows where to pay your money.",
+      "button": "Add your bank account"
+    },
     "payments": {
       "title": "Online payments",
       "text": "Link your own payment account so deposits go straight to you. We'll let you know when this is ready."
@@ -47,5 +62,9 @@
   "bannerText": "A few more steps and clients can book you online.",
   "bannerButton": "Continue setting up",
   "menuTitle": "Set up your practice",
-  "menuText": "{done} of {total} steps done"
+  "menuText": "{done} of {total} steps done",
+  "nextIs": "Next: {step}. Save this screen first, then continue.",
+  "nextNone": "Save this screen; then everything that can be done now is done.",
+  "nextButton": "Continue to the next step",
+  "backToList": "See all steps"
 }

@@ -5,7 +5,7 @@ import { buttonClasses, Icons } from "@/design-system";
 import { Link, usePathname } from "@/i18n/navigation";
 
 /**
- * "Give feedback about the website" (D49), shown in the Help card of every signed-in area.
+ * "Give feedback about the website" (D56), shown in the Help card of every signed-in area.
  * Passes the current screen so the admin knows what the message is about.
  */
 export function FeedbackLink({ variant = "secondary", size = "lg" }: { variant?: "secondary" | "ghost"; size?: "sm" | "lg" }) {

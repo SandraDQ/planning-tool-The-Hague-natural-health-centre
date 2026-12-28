@@ -13,7 +13,7 @@ type Filter = "open" | "all" | FeedbackStatus;
 const statusTone: Record<FeedbackStatus, BadgeTone> = { new: "accent", to_fix: "warning", fixed: "success", no_change: "neutral" };
 const kindTone: Record<FeedbackKind, BadgeTone> = { problem: "danger", unclear: "warning", idea: "accent", other: "neutral" };
 
-/** Admin list of feedback (D49): read, mark what to fix, note what was done, download for the review. */
+/** Admin list of feedback (D56): read, mark what to fix, note what was done, download for the review. */
 export function FeedbackInbox({ items, kept }: { items: Feedback[]; kept: boolean }) {
   const t = useTranslations("feedback.admin");
   const tf = useTranslations("feedback");

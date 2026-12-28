@@ -88,7 +88,7 @@ export interface DemoState {
   /** Bank account per therapist (D61): never logged, only the therapist (masked) and the admin see it. */
   payouts: Record<Id, { iban: string; accountHolder: string; updatedAt: Iso }>;
   /**
-   * Feedback about the web app (D49). Used only in pilot mode, so it is saved with the rest;
+   * Feedback about the web app (D56). Used only in pilot mode, so it is saved with the rest;
    * the open demo keeps feedback in its own memory store (src/lib/server/feedback/).
    */
   feedback: Feedback[];

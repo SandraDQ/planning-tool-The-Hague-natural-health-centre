@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DemoBanner, DisplayHeading, Notice, SiteSection } from "@/design-system";
 import { cleanPage } from "@/lib/feedback/feedback";
-import { isDemoMode } from "@/lib/server/data";
+import { isDemoMode, isPilotMode } from "@/lib/server/data";
 import { feedbackIsKept } from "@/lib/server/feedback";
 import { FeedbackForm } from "@/features/feedback/FeedbackForm";
 import { SiteShell } from "../(site)/_components/SiteShell";
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, path: "/feedback", title: t("metaTitle"), description: t("lead"), noindex: true });
 }
 
-/** Feedback about the website and portal (D49). Open to everyone, signed in or not. */
+/** Feedback about the website and portal (D56). Open to everyone, signed in or not. */
 export default async function FeedbackPage({ params, searchParams }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
@@ -32,7 +32,7 @@ export default async function FeedbackPage({ params, searchParams }: Props) {
 
   return (
     <SiteShell>
-      {isDemoMode() && <DemoBanner />}
+      {isDemoMode() && <DemoBanner pilot={isPilotMode()} />}
       <SiteSection width="content" aria-labelledby="page-title" innerClassName="py-10 sm:py-14">
         <div className="mx-auto max-w-reading">
           <DisplayHeading as="h1" id="page-title">

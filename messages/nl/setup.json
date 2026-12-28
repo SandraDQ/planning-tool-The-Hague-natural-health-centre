@@ -13,6 +13,16 @@
   "change": "Bekijken of aanpassen",
   "help": "Loop je vast? Bel <phone></phone>, dan doen we het samen.",
   "steps": {
+    "tour": {
+      "title": "Rondleiding van 2 minuten",
+      "text": "Een korte wandeling door je praktijk: waar je agenda, de kamers, je collega's en je instellingen staan.",
+      "button": "Start de rondleiding"
+    },
+    "therapies": {
+      "title": "Je therapieën",
+      "text": "Vink de therapieën aan die je geeft, zoals massage of reiki. Cliënten vinden je hiermee.",
+      "button": "Kies je therapieën"
+    },
     "profile": {
       "title": "Je profiel",
       "text": "Een korte introductie in het Nederlands en Engels, zodat cliënten je leren kennen.",
@@ -33,6 +43,11 @@
       "text": "Bepaal tot hoe lang voor een afspraak cliënten gratis kunnen annuleren. Cliënten zien dit voordat ze betalen.",
       "button": "Regels instellen"
     },
+    "bank": {
+      "title": "Je bankrekening",
+      "text": "Je IBAN, zodat het centrum weet waar je geld naartoe moet.",
+      "button": "Bankrekening invullen"
+    },
     "payments": {
       "title": "Online betalen",
       "text": "Koppel je eigen betaalaccount, zodat aanbetalingen direct naar jou gaan. We laten het je weten als dit klaar is."
@@ -47,5 +62,9 @@
   "bannerText": "Nog een paar stappen en cliënten kunnen je online boeken.",
   "bannerButton": "Verder met instellen",
   "menuTitle": "Je praktijk instellen",
-  "menuText": "{done} van {total} stappen klaar"
+  "menuText": "{done} van {total} stappen klaar",
+  "nextIs": "Hierna: {step}. Sla dit scherm eerst op en ga dan verder.",
+  "nextNone": "Sla dit scherm op; dan is alles gedaan wat nu kan.",
+  "nextButton": "Verder naar de volgende stap",
+  "backToList": "Alle stappen bekijken"
 }
