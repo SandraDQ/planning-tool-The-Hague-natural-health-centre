@@ -34,6 +34,7 @@ import { feedKey, type FeedSubject } from "../calendar-feed/token";
 import { checkReleaseBlock, checkReserveBlock, findSlots, occupies, roomHasFutureBookings, validateInState } from "./rules";
 import { SERIES_HORIZON_WEEKS, materializeSeries } from "./series";
 import type { DemoState } from "./state";
+import { isValidIban, maskIban, normalizeIban } from "@/lib/iban";
 import { MINUTE, addDays, mondayOf, contains, isDate, isTime, isValidInterval, iso, isoWeekday, localDateOf, localToUtcIso, ms, overlaps } from "./time";
 
 /** Longest range findSlots / calendars may ask for in one call. */
@@ -404,6 +405,21 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
       async getMe(session) {
         return clone(asTherapist(session));
       },
+      async getMyPayout(session) {
+        const me = asTherapist(session);
+        const p = (state.payouts ?? {})[me.id];
+        return p ? { accountHolder: p.accountHolder, ibanMasked: maskIban(p.iban), updatedAt: p.updatedAt } : null;
+      },
+      async setMyPayout(session, input) {
+        const me = asTherapist(session);
+        const accountHolder = typeof input?.accountHolder === "string" ? input.accountHolder.trim() : "";
+        if (!accountHolder || accountHolder.length > 120) fail("invalid", "Account holder is required");
+        if (typeof input?.iban !== "string" || input.iban.length > 60 || !isValidIban(input.iban)) fail("invalid", "Invalid IBAN");
+        const row = { iban: normalizeIban(input.iban), accountHolder, updatedAt: iso(now()) };
+        state.payouts ??= {};
+        state.payouts[me.id] = row;
+        return { accountHolder, ibanMasked: maskIban(row.iban), updatedAt: row.updatedAt };
+      },
       async updateMe(session, patch) {
         const me = asTherapist(session);
         const p = patch ?? {};
@@ -773,6 +789,23 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
     },
 
     admin: {
+      async getTherapistPayout(session, therapistId) {
+        asAdmin(session);
+        const p = (state.payouts ?? {})[therapistId];
+        return p ? { ...p } : null;
+      },
+      async loginLinkVersion(session, therapistId) {
+        asAdmin(session);
+        if (!state.therapists.some((t) => t.id === therapistId)) fail("not_found");
+        return (state.loginLinkVersion ?? {})[therapistId] ?? 0;
+      },
+      async newLoginLink(session, therapistId) {
+        asAdmin(session);
+        if (!state.therapists.some((t) => t.id === therapistId)) fail("not_found");
+        state.loginLinkVersion ??= {};
+        state.loginLinkVersion[therapistId] = (state.loginLinkVersion[therapistId] ?? 0) + 1;
+        return state.loginLinkVersion[therapistId];
+      },
       async listRooms(session) {
         asAdmin(session);
         return clone([...state.rooms].sort((a, b) => a.number - b.number));

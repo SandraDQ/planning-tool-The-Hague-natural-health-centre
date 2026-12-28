@@ -172,7 +172,20 @@
     "kor": "Uses the small business scheme (KOR)",
     "korHint": "No VAT on their invoices. Check this with their accountant.",
     "saveBusiness": "Save business details",
-    "businessSaved": "Business details saved"
+    "businessSaved": "Business details saved",
+    "pilot": {
+      "title": "Login link",
+      "text": "Send this personal link to the therapist (for example by WhatsApp or e-mail). Whoever taps the link is logged in as this therapist, so share it with nobody else.",
+      "label": "Personal login link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "newTitle": "Link lost or sent to the wrong person?",
+      "newText": "Make a new link. The old link stops working, and the therapist is logged out everywhere.",
+      "newButton": "Make a new link",
+      "bankTitle": "Bank account",
+      "bankNone": "The therapist has not filled in a bank account yet.",
+      "bankHolder": "Account holder"
+    }
   },
   "rent": {
     "title": "Rent",
