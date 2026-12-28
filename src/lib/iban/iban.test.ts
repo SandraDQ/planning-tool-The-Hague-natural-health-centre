@@ -16,7 +16,7 @@ describe("iban", () => {
   });
   it("masks all but the country and last four", () => {
 
-    expect(maskIban("NL91ABNA0417164300")).toMatch(/^NL\*\*/);
+    expect(maskIban("NL91ABNA0417164300")).toBe("NL **** **** **** 4300");
     expect(maskIban("NL91ABNA0417164300").replace(/\s/g, "")).toBe("NL************4300");
     expect(normalizeIban(" nl91-abna ")).toBe("NL91ABNA");
     expect(formatIban("NL91ABNA0417164300")).toBe("NL91 ABNA 0417 1643 00");
