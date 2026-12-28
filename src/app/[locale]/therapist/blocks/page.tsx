@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getStore } from "@/lib/server/data";
 import { requireRole } from "@/lib/server/session";
+import { SetupNext } from "@/features/onboarding/SetupNext";
 import { DashboardPage } from "@/features/dashboard/components/Page";
 import { BlocksManager } from "@/features/dashboard/therapist/BlocksManager";
 import { addDays, localToIso, todayLocal } from "@/features/dashboard/time";
@@ -50,6 +51,7 @@ export default async function TherapistBlocksPage({ params }: { params: Promise<
         requests={requests}
         openBookings={openBookings}
       />
+      <SetupNext session={session} current="times" />
     </DashboardPage>
   );
 }

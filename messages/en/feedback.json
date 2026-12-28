@@ -1,0 +1,101 @@
+{
+  "link": "Give feedback",
+  "kinds": {
+    "problem": "Not working",
+    "unclear": "Unclear",
+    "idea": "Idea",
+    "other": "Other"
+  },
+  "statuses": {
+    "new": "New",
+    "to_fix": "To fix",
+    "fixed": "Fixed",
+    "no_change": "No change needed"
+  },
+  "senders": {
+    "admin": "Admin",
+    "therapist": "Therapist",
+    "client": "Client (signed in)",
+    "visitor": "Visitor"
+  },
+  "page": {
+    "metaTitle": "Feedback about the website",
+    "title": "Feedback about the website",
+    "lead": "Is something not working, unclear, or do you have an idea? Write it below. We read every message and use it to improve the website.",
+    "notKeptTitle": "This is still a test version",
+    "notKeptText": "You can try the form already, but messages are not kept for good yet. That starts once the real database is connected."
+  },
+  "form": {
+    "kindLegend": "What is it about?",
+    "kinds": {
+      "problem": { "title": "Something doesn't work", "text": "A button does nothing, an error message, or a page that doesn't load." },
+      "unclear": { "title": "Something is unclear", "text": "You don't know what to do, or a text is hard to understand." },
+      "idea": { "title": "An idea", "text": "Something that would make it easier or nicer." },
+      "other": { "title": "Something else", "text": "Anything else you'd like to tell us." }
+    },
+    "kindError": "Choose what it is about.",
+    "messageLabel": "Your message",
+    "messageHint": "Tell us what you did and what happened. Please don't write any health details here.",
+    "messageError": "Write a short message (2000 characters at most).",
+    "contactLegend": "Would you like an answer?",
+    "contactText": "Then fill in your e-mail address. Leave it empty if you don't need an answer.",
+    "nameLabel": "Your name",
+    "nameError": "Use 100 characters at most.",
+    "emailLabel": "Your e-mail address",
+    "emailError": "This e-mail address doesn't look right. Check it, or leave it empty.",
+    "privacy": "After you send it, the centre reads your message. We keep it for one year and only use your e-mail address to answer you.",
+    "send": "Send feedback",
+    "sending": "Sending…",
+    "fixTitle": "Please check the form",
+    "fixText": "Something is missing at the questions marked in red.",
+    "busyTitle": "Please wait a moment",
+    "busyText": "You've just sent a few messages. Please try again in ten minutes, or give us a call.",
+    "errorTitle": "Sending didn't work",
+    "errorText": "Please try again in a moment. Still not working? Feel free to call or e-mail us.",
+    "sentTitle": "Thank you!",
+    "sentText": "We've received your message. We'll use it to fix mistakes and make the website easier to use.",
+    "back": "Back to where I was",
+    "another": "Report something else"
+  },
+  "admin": {
+    "nav": "Feedback",
+    "title": "Feedback",
+    "lead": "What people sent in about the website and the portal. Mark what needs fixing as To fix, and as Fixed once it's done.",
+    "download": "Download as spreadsheet",
+    "reviewTitle": "Review one month after launch",
+    "reviewText": "One month after launch we go through every message marked New or To fix together, and fix the mistakes. Download the spreadsheet to have it at hand.",
+    "notKeptTitle": "Not kept for good yet",
+    "notKeptText": "This is the test version. Messages are only in the server's memory and disappear when a new version of the website goes live. Once the real database (Supabase) is connected, they are kept for one year.",
+    "filterLabel": "Which messages to show",
+    "filters": {
+      "open": "Still to do",
+      "all": "All"
+    },
+    "emptyTitle": "No messages",
+    "emptyText": "There are no messages here. New feedback appears by itself.",
+    "page": "Page",
+    "device": "Device",
+    "language": "Language",
+    "contact": "Reply to",
+    "note": "Note",
+    "update": "Update",
+    "updateNamed": "Update message from {date}",
+    "editTitle": "Update message",
+    "statusLegend": "Where does it stand?",
+    "statusHelp": {
+      "new": "Not looked at yet.",
+      "to_fix": "Yes, this needs fixing.",
+      "fixed": "Fixed and checked.",
+      "no_change": "Looked at; nothing needs to change."
+    },
+    "noteLabel": "Note",
+    "noteHint": "For example what was fixed. Only you see this.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "export": {
+    "fileName": "feedback",
+    "header": ["Date", "Status", "Type", "Message", "Page", "From", "Device", "Language", "Name", "E-mail", "Note"]
+  }
+}

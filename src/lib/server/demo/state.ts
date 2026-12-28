@@ -27,6 +27,7 @@ import type {
   Therapy,
   TimeOff,
 } from "@/lib/domain/types";
+import type { Feedback } from "@/lib/feedback/feedback";
 
 /** Intake answers, kept apart from appointments (like the `intakes` table). */
 export interface StoredIntake {
@@ -88,6 +89,11 @@ export interface DemoState {
   payouts: Record<Id, { iban: string; accountHolder: string; updatedAt: Iso }>;
   /** One-time changes already applied to this (saved) state, by name; see ./upgrades.ts. */
   upgrades: string[];
+  /**
+   * Feedback about the web app (D56). Used only in pilot mode, so it is saved with the rest;
+   * the open demo keeps feedback in its own memory store (src/lib/server/feedback/).
+   */
+  feedback: Feedback[];
   /** Block series are materialised up to this local date. */
   materializedUntil: string;
   seededAt: Iso;

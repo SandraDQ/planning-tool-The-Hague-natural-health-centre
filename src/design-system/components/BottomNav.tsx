@@ -10,6 +10,8 @@ export type AppNavItem = {
   icon?: ReactNode;
   /** "exact" for a section's home (e.g. "/therapist"), "prefix" (default) for the rest. */
   match?: "exact" | "prefix";
+  /** Name for the guided tour to point at (rendered as `data-tour`). */
+  tourId?: string;
 };
 
 export function isNavItemActive(pathname: string, item: AppNavItem) {
@@ -40,6 +42,7 @@ export function BottomNav({ items, label, className }: { items: AppNavItem[]; la
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                data-tour={item.tourId}
                 className={cn(
                   "flex min-h-15 flex-col items-center justify-center gap-0.5 px-1 text-sm transition-colors duration-150 [&_svg]:size-6",
                   active ? "font-normal text-accent" : "text-fg-muted hover:text-fg",
@@ -72,6 +75,7 @@ export function SectionNav({ items, label, className }: { items: AppNavItem[]; l
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                data-tour={item.tourId}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-base font-light whitespace-nowrap transition-colors duration-150 hover:text-accent [&_svg]:size-5",
                   active ? "text-accent underline decoration-1 underline-offset-8" : "text-fg",

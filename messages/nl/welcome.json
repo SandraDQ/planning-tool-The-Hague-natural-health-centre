@@ -16,7 +16,8 @@
       "title": "Instellingen",
       "text": "Vul je behandelingen, prijzen en werktijden in, zodat cliënten de juiste informatie zien."
     },
-    "help": "Vragen of loop je vast? Bel <phone></phone> of mail <email></email>. We helpen je graag."
+    "help": "Vragen of loop je vast? Bel <phone></phone> of mail <email></email>. We helpen je graag.",
+    "feedback": "Werkt iets niet, is iets onduidelijk of heb je een idee? Druk op Feedback geven. Zo kunnen we fouten snel verbeteren."
   },
   "admin": {
     "title": "Welkom, {name}",
@@ -33,7 +34,8 @@
       "title": "Huur",
       "text": "Stel de huur per kamer in: een vast bedrag per maand of een prijs per blok."
     },
-    "help": "Vragen of loop je vast? Bel <phone></phone> of mail <email></email>. We helpen je graag."
+    "help": "Vragen of loop je vast? Bel <phone></phone> of mail <email></email>. We helpen je graag.",
+    "feedback": "Werkt iets niet, is iets onduidelijk of heb je een idee? Druk op Feedback geven. Alle berichten staan onder Feedback in het menu."
   },
   "client": {
     "title": "Welkom, {name}",
@@ -50,6 +52,7 @@
       "title": "Annuleren",
       "text": "Kunt u niet komen? Druk op Afspraak annuleren. U ziet eerst of u geld terugkrijgt."
     },
-    "help": "Vragen of loopt u vast? Bel ons op <phone></phone> of mail <email></email>. We helpen u graag."
+    "help": "Vragen of loopt u vast? Bel ons op <phone></phone> of mail <email></email>. We helpen u graag.",
+    "feedback": "Werkt iets niet, is iets onduidelijk of heeft u een idee? Druk op Feedback geven. Zo kunnen we fouten snel verbeteren."
   }
 }

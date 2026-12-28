@@ -223,6 +223,7 @@
     "title": "Settings",
     "lead": "Everything clients see when they book you. You can change it at any time; booked appointments keep their terms.",
     "back": "Settings",
+    "therapiesText": "The therapies you offer, so clients can find you",
     "services": "Services and prices",
     "servicesText": "Treatments, session lengths, prices and deposits",
     "availability": "Hours, buffer and time off",

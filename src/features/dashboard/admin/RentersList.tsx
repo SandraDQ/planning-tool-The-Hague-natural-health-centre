@@ -123,7 +123,8 @@ function InviteSheet({ therapies, onClose }: { therapies: Therapy[]; onClose: ()
           error={tried && !emailOk ? t("emailError") : undefined}
         />
         <fieldset>
-          <legend className="text-sm font-medium">{t("therapies")}</legend>
+          <legend className="text-sm font-medium">{t("therapiesOptional")}</legend>
+          <p className="text-sm text-fg-muted">{t("therapiesHint")}</p>
           <div className="mt-1 grid sm:grid-cols-2">
             {therapies
               .filter((x) => x.active)

@@ -271,3 +271,39 @@ describe("room layer", () => {
     expect(weekly.length).toBeGreaterThan(4);
   });
 });
+
+describe("onboarding: own therapies and who is where (D53, D54)", () => {
+  it("a new therapist chooses their own therapies; that moves them to 'setting up'", async () => {
+    const { store } = setup();
+    const gijs = as.therapist(DEMO_IDS.therapists.gijs);
+    expect((await store.therapist.getMe(gijs)).therapyIds).toEqual([]);
+    const me = await store.therapist.setMyTherapies(gijs, ["therapy-shamanism", "therapy-reiki", "therapy-reiki"]);
+    expect(me.therapyIds).toEqual(["therapy-shamanism", "therapy-reiki"]);
+    expect(me.onboardingStatus).toBe("in_progress");
+    expect(await code(store.therapist.setMyTherapies(gijs, ["therapy-unknown"]))).toBe("invalid");
+    expect(await code(store.therapist.setMyTherapies(gijs, "x" as unknown as string[]))).toBe("invalid");
+  });
+
+  it("a therapy that a live treatment uses can't be removed", async () => {
+    const { store } = setup();
+    const anna = as.therapist(DEMO_IDS.therapists.anna);
+    const me = await store.therapist.getMe(anna);
+    expect(await code(store.therapist.setMyTherapies(anna, []))).toBe("invalid");
+    expect((await store.therapist.setMyTherapies(anna, me.therapyIds)).onboardingStatus).toBe("complete");
+  });
+
+  it("who is where shows colleagues and block holders, but no appointments or clients", async () => {
+    const { store } = setup();
+    const daan = as.therapist(DEMO_IDS.therapists.daan);
+    const view = await store.therapist.whoIsWhere(daan, range(T0, 7));
+    expect(view.rooms.length).toBeGreaterThan(0);
+    expect(view.rooms.some((r) => r.kind === "private" && r.privateTherapistId && r.privateTherapistId !== DEMO_IDS.therapists.daan)).toBe(true);
+    expect(view.blocks.some((b) => b.therapistId !== DEMO_IDS.therapists.daan)).toBe(true);
+    expect(view.colleagues.filter((c) => c.me).map((c) => c.id)).toEqual([DEMO_IDS.therapists.daan]);
+    // The invited therapist who hasn't started isn't listed for others.
+    expect(view.colleagues.some((c) => c.id === DEMO_IDS.therapists.gijs)).toBe(false);
+    const text = JSON.stringify(view);
+    expect(text).not.toMatch(/client|intake|example\.invalid|priceCents/i);
+    expect(await code(store.therapist.whoIsWhere(as.admin, range(T0, 7)))).toBe("forbidden");
+  });
+});
