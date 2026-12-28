@@ -38,6 +38,10 @@ export interface Room {
   active: boolean;
   /** Private rooms only. */
   privateTherapistId: Id | null;
+  /** Shared rooms only: a therapist's reservation is a request until the admin approves it (D49). */
+  requiresApproval?: boolean;
+  /** Shared rooms only: every therapist sees who has booked this room, and the note (D51). */
+  showBookings?: boolean;
 }
 
 /** Fixed block times for shared rooms, local time "HH:MM". */
@@ -151,9 +155,14 @@ export interface TimeOff {
   note: string | null;
 }
 
-export type BlockStatus = "reserved" | "released";
+/**
+ * "requested" = waiting for the admin's approval (rooms with `requiresApproval`); it keeps
+ * the time free of other reservations. Approved → "reserved"; declined → "declined";
+ * withdrawn by the therapist → "released".
+ */
+export type BlockStatus = "reserved" | "released" | "requested" | "declined";
 
-/** One concrete reserved block in a shared room. */
+/** One concrete reserved block (or request) in a shared room. */
 export interface RoomBlock {
   id: Id;
   roomId: Id;
@@ -161,6 +170,12 @@ export interface RoomBlock {
   period: Interval;
   seriesId: Id | null;
   status: BlockStatus;
+  /** What the room is for, typed by the therapist with a request (max 200). */
+  note?: string | null;
+  requestedAt?: Iso | null;
+  decidedAt?: Iso | null;
+  /** Admin's reason when declining (max 300), shown to the therapist. */
+  declineReason?: string | null;
 }
 
 /** Weekly recurring reservation that generates RoomBlocks. */

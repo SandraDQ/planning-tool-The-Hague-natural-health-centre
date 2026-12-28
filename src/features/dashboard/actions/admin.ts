@@ -148,3 +148,14 @@ export async function setRentInvoicePaid(invoiceId: Id, paidOn: string | null) {
   done();
   return result;
 }
+
+// ------------------------------------------------------------------ room requests --
+
+/** Approve or decline a therapist's room request (rooms that need approval, D49). */
+export async function decideRoomRequest(blockId: Id, approve: boolean, reason?: string) {
+  const { session, store } = await admin();
+  const result = await run(() => store.decideRoomRequest(session, blockId, { approve, reason }));
+  done();
+  revalidatePath("/[locale]/therapist", "layout");
+  return result;
+}

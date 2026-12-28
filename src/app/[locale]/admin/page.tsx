@@ -21,11 +21,13 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
   const store = getStore().admin;
 
   const monday = mondayOf(todayLocal());
-  const [grid, templates, therapists] = await Promise.all([
+  const [grid, templates, therapists, requests] = await Promise.all([
     store.roomGrid(session, weekRange(monday)),
     store.listBlockTemplates(session),
     store.listTherapists(session),
+    store.listRoomRequests(session),
   ]);
+  const waiting = requests.filter((r) => r.status === "requested");
 
   const activeTemplates = templates.filter((x) => x.active).length;
   const sharedRooms = grid.rooms.filter((r) => r.active && r.kind === "shared").sort((a, b) => a.number - b.number);
@@ -62,6 +64,21 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
           </ButtonLink>
         }
       />
+
+      {waiting.length > 0 && (
+        <Card className="mt-8 flex flex-col gap-4 border-warning/40 bg-warning-soft sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Icons.Alert className="mt-1 size-6 shrink-0 text-warning" />
+            <div>
+              <h2 className="text-lg">{t("requestsTitle", { count: waiting.length })}</h2>
+              <p className="mt-1 text-base">{t("requestsText")}</p>
+            </div>
+          </div>
+          <ButtonLink href="/admin/requests" className="shrink-0">
+            {t("requestsButton")}
+          </ButtonLink>
+        </Card>
+      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Card>

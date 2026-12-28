@@ -8,7 +8,7 @@ import type { AppStore } from "../extensions";
 import { createPilotState } from "../demo/seed";
 import type { DemoState } from "../demo/state";
 import { createDemoStore } from "../demo/store";
-import { decodeState, encodeState, replaceInPlace } from "./codec";
+import { decodeState, encodeState, missesUpgrades, replaceInPlace } from "./codec";
 import { initSnapshot, readSnapshot, readVersion, writeSnapshot } from "./db";
 
 interface PilotRuntime {
@@ -18,6 +18,8 @@ interface PilotRuntime {
   /** Version and encoded JSON of the last snapshot read or written; -1 = not loaded yet. */
   version: number;
   json: string;
+  /** The loaded snapshot got a one-time upgrade (../demo/upgrades) that is not saved yet. */
+  upgraded: boolean;
   fileIds: Set<string>;
   queue: Promise<unknown>;
 }
@@ -30,7 +32,7 @@ function runtime(): PilotRuntime {
   if (!g[KEY]) {
     const state = createPilotState(new Date());
     const store = createDemoStore(state);
-    const rt: PilotRuntime = { state, store, wrapped: store, version: -1, json: "", fileIds: new Set(), queue: Promise.resolve() };
+    const rt: PilotRuntime = { state, store, wrapped: store, version: -1, json: "", upgraded: false, fileIds: new Set(), queue: Promise.resolve() };
     rt.wrapped = wrapStore(rt);
     g[KEY] = rt;
   }
@@ -57,6 +59,7 @@ async function load(rt: PilotRuntime): Promise<void> {
   replaceInPlace(rt.state, decodeState(snap.json, createPilotState(new Date()), snap.files));
   rt.version = snap.version;
   rt.json = encodeState(rt.state);
+  rt.upgraded = missesUpgrades(snap.json);
   rt.fileIds = new Set(Object.keys(snap.files));
 }
 
@@ -80,11 +83,12 @@ async function save(rt: PilotRuntime): Promise<boolean> {
   const add: Record<string, Uint8Array> = {};
   for (const id of ids) if (!rt.fileIds.has(id)) add[id] = rt.state.receiptData[id];
   const remove = [...rt.fileIds].filter((id) => !(id in (rt.state.receiptData ?? {})));
-  if (json === rt.json && !Object.keys(add).length && !remove.length) return true;
+  if (json === rt.json && !rt.upgraded && !Object.keys(add).length && !remove.length) return true;
   const version = await writeSnapshot(rt.version, json, { add, remove });
   if (version === null) return false;
   rt.version = version;
   rt.json = json;
+  rt.upgraded = false;
   rt.fileIds = new Set(ids);
   return true;
 }

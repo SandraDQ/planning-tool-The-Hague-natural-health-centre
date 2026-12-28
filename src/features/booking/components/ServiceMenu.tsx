@@ -51,6 +51,7 @@ export function ServiceMenu({
       ? therapists.map((th) => ({ key: th.id, therapist: th, title: th.name, items: entries.filter((e) => e.therapistId === th.id) }))
       : therapies.map((ty) => ({ key: ty.id, therapist: null, title: ty.name, items: entries.filter((e) => e.therapyId === ty.id) }));
   const visible = groups.filter((g) => g.items.length > 0);
+  const therapistById = new Map(therapists.map((th) => [th.id, th]));
   // A page for one therapist already names them in its title.
   const hideHeader = hideGroupHeader && visible.length === 1;
 
@@ -101,7 +102,7 @@ export function ServiceMenu({
           <ul className="flex flex-col gap-2">
             {g.items.map((item) => (
               <li key={item.sessionTypeId}>
-                <MenuRow item={item} showTherapist={grouping === "therapy"} />
+                <MenuRow item={item} therapist={grouping === "therapy" ? therapistById.get(item.therapistId) ?? null : null} />
               </li>
             ))}
           </ul>
@@ -111,34 +112,51 @@ export function ServiceMenu({
   );
 }
 
-function MenuRow({ item, showTherapist }: { item: MenuEntry; showTherapist: boolean }) {
+/**
+ * One bookable session. Grouped by therapy, several therapists can offer the same thing,
+ * so the row then leads with the therapist: photo (or initials), name, then the service.
+ */
+function MenuRow({ item, therapist }: { item: MenuEntry; therapist: MenuTherapist | null }) {
   const t = useTranslations("booking");
   const format = useFormatter();
   const euro = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
   const duration = t("minutes", { minutes: item.durationMin });
   const balance = item.priceCents - item.depositCents;
   const sub = item.sessionTypeName && item.sessionTypeName !== item.serviceName ? item.sessionTypeName : null;
-  const subLine = [sub, showTherapist ? t("choose.with", { name: item.therapistName }) : null].filter(Boolean).join(" · ");
+  const withName = therapist ? item.therapistName : null;
+  const subLine = therapist ? [item.serviceName, sub].filter(Boolean).join(" · ") : sub;
   const depositLine =
     balance > 0
       ? t("choose.deposit", { deposit: euro(item.depositCents), balance: euro(balance) })
       : t("choose.depositFull", { deposit: euro(item.depositCents) });
   // The name holds all visible text in reading order (WCAG 2.5.3 label in name), led by "Choose".
-  const label = t("choose.chooseRow", { details: [item.serviceName, subLine, depositLine, euro(item.priceCents), duration].filter(Boolean).join(", ") });
+  const label = t("choose.chooseRow", {
+    details: [therapist ? withName : item.serviceName, subLine, depositLine, euro(item.priceCents), duration].filter(Boolean).join(", "),
+  });
   return (
     <Link
       href={{ pathname: "/book/time", query: { st: item.sessionTypeId } }}
       aria-label={label}
       className="group flex min-h-11 items-center gap-4 rounded-md border border-border bg-surface p-4 transition-[border-color,background-color] duration-150 hover:border-sage hover:bg-surface-2/40"
     >
+      {therapist &&
+        (therapist.photoUrl ? (
+          <Image src={therapist.photoUrl} alt="" width={56} height={56} unoptimized className="size-14 shrink-0 rounded-full object-cover" />
+        ) : (
+          <Avatar name={therapist.name} className="size-14 text-lg" />
+        ))}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* The {" "} keep words apart in the visible text that label-in-name checks compare. */}
-        <span className="text-base font-bold text-fg">{item.serviceName}</span>{" "}
-        {subLine && <span className="text-sm text-fg-muted">{subLine}</span>}{" "}
+        {therapist ? (
+          <span className="font-heading text-lg leading-snug text-fg">{withName}</span>
+        ) : (
+          <span className="text-base font-bold text-fg">{item.serviceName}</span>
+        )}{" "}
+        {subLine && <span className={therapist ? "text-base text-fg" : "text-sm text-fg-muted"}>{subLine}</span>}{" "}
         <span className="text-sm text-fg-muted">{depositLine}</span>
       </span>{" "}
       <span className="flex shrink-0 flex-col items-end text-right">
-        <span className="text-base font-bold tabular-nums">{euro(item.priceCents)}</span>{" "}
+        <span className="text-lg font-bold tabular-nums">{euro(item.priceCents)}</span>{" "}
         <span className="text-sm text-fg-muted tabular-nums">{duration}</span>
       </span>
       <Icons.ChevronRight className="size-5 shrink-0 text-accent transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
