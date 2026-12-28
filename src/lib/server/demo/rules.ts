@@ -11,6 +11,7 @@ import {
   canReserveBlock,
   findContainingBlock,
   findSlots as engineFindSlots,
+  holdsRoom,
   isActiveAppointment,
   validateAppointment,
   type BlockActor,
@@ -107,9 +108,9 @@ export function checkReleaseBlock(state: DemoState, block: RoomBlock, actor: Blo
   });
 }
 
-/** Room-block exclusion constraint: one reserved block per room at any moment. */
+/** Room-block exclusion constraint: one reserved block (or pending request) per room at any moment. */
 export function blockConflicts(state: DemoState, roomId: Id, period: Interval, ignoreId?: Id): boolean {
-  return state.blocks.some((b) => b.id !== ignoreId && b.status === "reserved" && b.roomId === roomId && overlaps(b.period, period));
+  return state.blocks.some((b) => b.id !== ignoreId && holdsRoom(b) && b.roomId === roomId && overlaps(b.period, period));
 }
 
 /** D14 for rooms: does a room still hold future held/confirmed bookings? */

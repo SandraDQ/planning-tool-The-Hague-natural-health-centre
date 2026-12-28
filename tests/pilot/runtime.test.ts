@@ -28,7 +28,7 @@ describe.skipIf(!url)("pilot store (Postgres)", () => {
     const { getPilotStore } = await import("@/lib/server/pilot/runtime");
     const a = getPilotStore();
     expect(await a.admin.listTherapists(admin)).toEqual([]);
-    expect((await a.admin.listRooms(admin)).map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect((await a.admin.listRooms(admin)).map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     const anna = await a.admin.inviteTherapist(admin, { displayName: "Anna Test", email: "anna@example.com", therapyIds: ["therapy-massage"] });
 
     // A second server instance starts from the database.
@@ -87,5 +87,47 @@ describe.skipIf(!url)("pilot store (Postgres)", () => {
     expect(await acc.accountForLinkToken(token)).toBeNull();
     expect(await acc.findPilotAccount(id!)).toBeNull();
     expect(await acc.findPilotAccount(`therapist:${t.id}:1`)).not.toBeNull();
+  });
+
+  it("saved data from before the living room gets it once; room switches and requests are saved", async () => {
+    const db = await import("@/lib/server/pilot/db");
+    // Write a snapshot as PR 7 saved it: rooms 1–6, no switches, no `upgrades`.
+    const snap = (await db.readSnapshot())!;
+    const old = JSON.parse(snap.json);
+    old.rooms = old.rooms.filter((r: { number: number }) => r.number !== 7).map(({ requiresApproval: _a, showBookings: _b, ...r }: Record<string, unknown>) => r);
+    delete old.upgrades;
+    expect(await db.writeSnapshot(snap.version, JSON.stringify(old), { add: {}, remove: [] })).toBe(snap.version + 1);
+
+    const { getPilotStore } = await import("@/lib/server/pilot/runtime");
+    delete g[RT];
+    const s = getPilotStore();
+    const rooms = await s.admin.listRooms(admin);
+    const living = rooms.find((r) => r.name === "Living room")!;
+    expect(living).toMatchObject({ number: 7, requiresApproval: true, showBookings: true });
+    // The upgrade is saved with the next call, even a read.
+    const stored = JSON.parse((await db.readSnapshot())!.json);
+    expect(stored.upgrades).toContain("living-room");
+    expect(stored.rooms.filter((r: { number: number }) => r.number === 7)).toHaveLength(1);
+
+    // Switches on an old room are saved.
+    const r1 = rooms.find((r) => r.number === 1)!;
+    await s.admin.upsertRoom(admin, { ...r1, requiresApproval: true, showBookings: true });
+
+    // A therapist's request and the owner's yes are saved.
+    const [t] = await s.admin.listTherapists(admin);
+    const me = { role: "therapist" as const, userId: `user-${t.id}`, therapistId: t.id, displayName: t.displayName };
+    const day = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+    const [req] = await s.therapist.reserveBlock(me, { roomId: living.id, date: day, startTime: "19:00", endTime: "21:00", note: "Workshop" });
+    expect(req.status).toBe("requested");
+    delete g[RT];
+    const s2 = getPilotStore();
+    expect((await s2.admin.listRooms(admin)).find((r) => r.number === 1)).toMatchObject({ requiresApproval: true, showBookings: true });
+    expect((await s2.admin.listRoomRequests(admin)).map((r) => [r.id, r.status])).toEqual([[req.id, "requested"]]);
+    await s2.admin.decideRoomRequest(admin, req.id, { approve: true });
+    delete g[RT];
+    const s3 = getPilotStore();
+    expect((await s3.therapist.listMyRequests(me)).length).toBe(0);
+    expect((await s3.admin.listRoomRequests(admin)).find((r) => r.id === req.id)?.status).toBe("reserved");
+    expect((await s3.admin.listRooms(admin)).filter((r) => r.name === "Living room")).toHaveLength(1);
   });
 });
