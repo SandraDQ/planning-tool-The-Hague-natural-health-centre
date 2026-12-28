@@ -20,7 +20,7 @@ import {
 import { roomTitle } from "@/features/dashboard/rooms";
 
 /**
- * "Who is where" (D50): one card per room for the chosen day (private room: whose it is;
+ * "Who is where" (D54): one card per room for the chosen day (private room: whose it is;
  * shared room: who holds each block), then everyone at the centre with their therapies.
  * Big text, a simple day strip, no client details anywhere.
  */

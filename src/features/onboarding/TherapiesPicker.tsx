@@ -8,8 +8,8 @@ import { saveMyTherapies } from "@/features/dashboard/actions/therapist";
 import { useRunAction } from "@/features/dashboard/useRunAction";
 
 /**
- * The therapist ticks their own therapies (D49). Big tick boxes, one main button, and
- * the setup's "next step" card below (D30, D51). A therapy used by a live treatment stays ticked.
+ * The therapist ticks their own therapies (D53). Big tick boxes, one main button, and
+ * the setup's "next step" card below (D30, D55). A therapy used by a live treatment stays ticked.
  */
 export function TherapiesPicker({
   therapies,

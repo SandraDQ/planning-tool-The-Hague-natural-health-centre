@@ -80,7 +80,7 @@ export interface BookingExtras {
   holdSlot(input: { sessionTypeId: Id; slot: Slot; client: Omit<Client, "id">; intake: IntakeInput; session?: Session | null }): Promise<Appointment>;
 }
 
-/** A colleague on the "Who is where" page (D50): name, therapies and own room. Never clients or money. */
+/** A colleague on the "Who is where" page (D54): name, therapies and own room. Never clients or money. */
 export interface Colleague {
   id: Id;
   displayName: string;
@@ -90,7 +90,7 @@ export interface Colleague {
   me: boolean;
 }
 
-/** "Who is where" (D50): every active room, the colleagues, and who holds each shared-room block. */
+/** "Who is where" (D54): every active room, the colleagues, and who holds each shared-room block. */
 export interface CentreOverview {
   /** Active rooms, with the real holder of each private room. */
   rooms: Room[];
@@ -101,11 +101,11 @@ export interface CentreOverview {
 
 export interface TherapistExtras {
   /**
-   * The therapist chooses their own therapies (D49). Active therapies only; a therapy that a
+   * The therapist chooses their own therapies (D53). Active therapies only; a therapy that a
    * live (not archived) service uses can't be removed. Moves "invited" to "in_progress".
    */
   setMyTherapies(session: Session, therapyIds: Id[]): Promise<Therapist>;
-  /** "Who is where" for one range (max 62 days): rooms, colleagues and block holders (D50). */
+  /** "Who is where" for one range (max 62 days): rooms, colleagues and block holders (D54). */
   whoIsWhere(session: Session, range: Interval): Promise<CentreOverview>;
   /** Replaces the contract version: phone/paper clients need only a first name. */
   addManualBooking(session: Session, input: { sessionTypeId: Id; slot: Slot; client: ManualClientInput }): Promise<Appointment>;

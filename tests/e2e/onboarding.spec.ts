@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { resetDemo, shot, signIn, watchErrors } from "./helpers";
 
 /*
- * Onboarding for a new therapist (8B; D49–D51): choose own therapies, the guided tour,
+ * Onboarding for a new therapist (8B; D53–D55): choose own therapies, the guided tour,
  * "Who is where", and the "continue to the next step" card. Gijs Mulder is the just-invited demo therapist.
  */
 test.describe("therapist onboarding @mobile", () => {

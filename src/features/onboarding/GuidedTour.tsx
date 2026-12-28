@@ -44,7 +44,7 @@ function visibleTarget(names: readonly string[]): HTMLElement | null {
 }
 
 /**
- * The guided tour for therapists (8B "Welcome, 2-min overview"; D51). Opens with `?tour=1`,
+ * The guided tour for therapists (8B "Welcome, 2-min overview"; D55). Opens with `?tour=1`,
  * dims the page and rings the part of the screen each step is about, with one large card:
  * Back, Next, Stop. Six steps, skippable, replayable from the welcome message (D30).
  */

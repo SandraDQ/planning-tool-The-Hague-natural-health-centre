@@ -287,7 +287,7 @@ const THERAPISTS: TherapistSeed[] = [
     id: T.gijs,
     first: "Gijs",
     last: "Mulder",
-    // Just invited: chooses his own therapies during setup (D49).
+    // Just invited: chooses his own therapies during setup (D53).
     therapies: [],
     buffer: 15,
     invited: true,

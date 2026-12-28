@@ -29,7 +29,7 @@ export async function Welcome({
   ]);
   const tc = await getTranslations("welcome");
   const tt = await getTranslations("onboarding.tour");
-  // Therapists get the guided tour (D51); it can be replayed from here at any time.
+  // Therapists get the guided tour (D55); it can be replayed from here at any time.
   const tour = area === "therapist";
   const hidden = jar.get(welcomeCookie(area))?.value === "1";
   // "Demo – Anna de Vries" → "Anna"

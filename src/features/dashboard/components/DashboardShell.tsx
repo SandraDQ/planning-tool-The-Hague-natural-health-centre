@@ -59,7 +59,7 @@ export async function DashboardShell({
           { href: "/therapist/books", label: tb("nav"), icon: <Icons.Receipt /> },
           { href: "/therapist/settings", label: t("nav.settings"), icon: <Icons.Sliders />, tourId: "nav-settings" },
         ];
-  // The phone tab bar keeps five tabs; "Who is where" sits in the phone menu instead (D51).
+  // The phone tab bar keeps five tabs; "Who is where" sits in the phone menu instead (D55).
   const phoneMenu = area === "admin" ? items : items.filter((i) => i.href === "/therapist/centre");
   const tabBar = items.filter((i) => i.href !== "/therapist/centre");
 

@@ -272,7 +272,7 @@ describe("room layer", () => {
   });
 });
 
-describe("onboarding: own therapies and who is where (D49, D50)", () => {
+describe("onboarding: own therapies and who is where (D53, D54)", () => {
   it("a new therapist chooses their own therapies; that moves them to 'setting up'", async () => {
     const { store } = setup();
     const gijs = as.therapist(DEMO_IDS.therapists.gijs);

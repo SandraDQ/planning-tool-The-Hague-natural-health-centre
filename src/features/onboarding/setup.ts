@@ -39,7 +39,7 @@ export async function therapistSetup(session: Session): Promise<{ steps: SetupSt
   const steps: SetupStep[] = [
     // 8B step 1, "Welcome (2-min overview)": the guided tour. Remembered on this device only.
     { id: "tour", essential: false, href: tourHref, done: jar.get(TOUR_COOKIE)?.value === "1" },
-    // D49: the therapist chooses their own therapies; each treatment needs one.
+    // D53: the therapist chooses their own therapies; each treatment needs one.
     { id: "therapies", essential: true, href: "/therapist/settings/therapies", done: me.therapyIds.length > 0 },
     { id: "profile", essential: false, href: "/therapist/settings/profile", done: Boolean(me.bio.nl.trim() && me.bio.en.trim()) },
     { id: "services", essential: true, href: "/therapist/settings/services", done: sessionTypes.some((st) => liveServices.has(st.serviceId)) },
