@@ -30,11 +30,27 @@ export function hasRealBackend(): boolean {
   return isSet("SUPABASE_URL") && isSet("SUPABASE_SERVICE_ROLE_KEY");
 }
 
-const demoRequested = () => process.env.DEMO_MODE === "1";
+/**
+ * Pilot mode (D60): the same store as the demo, but it starts empty (real rooms, no fake
+ * people), every change is saved to Postgres (PILOT_DATABASE_URL), and there is no open
+ * account picker: therapists sign in with a personal link, the owner with a password.
+ * Payments and e-mails stay simulated, exactly like the demo.
+ */
+export const isPilotRequested = () => process.env.PILOT_MODE === "1";
+const demoRequested = () => process.env.DEMO_MODE === "1" || isPilotRequested();
 
-/** True only when DEMO_MODE=1 and no real service key is set (fail closed). */
+/**
+ * True when no real services are connected and the app runs on its own store: the demo
+ * (DEMO_MODE=1) or the pilot (PILOT_MODE=1). Payments and e-mails are simulated in both.
+ * Fails closed: false as soon as any real service key is set.
+ */
 export function isDemoMode(): boolean {
   return demoRequested() && realKeysPresent().length === 0;
+}
+
+/** Pilot mode: real therapists, data saved in Postgres, no open demo login (D60). */
+export function isPilotMode(): boolean {
+  return isPilotRequested() && isDemoMode();
 }
 
 /**
@@ -50,5 +66,11 @@ export function assertSafeMode(): void {
   }
   if (process.env.NODE_ENV === "production" && (process.env.DEMO_SESSION_SECRET ?? "").length < 32) {
     throw new Error("DEMO_MODE=1 in production needs DEMO_SESSION_SECRET with at least 32 characters.");
+  }
+  if (isPilotRequested()) {
+    // Never fall back to the open, forgetful demo when the pilot is asked for.
+    if (!isSet("PILOT_DATABASE_URL")) throw new Error("PILOT_MODE=1 needs PILOT_DATABASE_URL.");
+    if ((process.env.PILOT_ADMIN_PASSWORD ?? "").length < 12) throw new Error("PILOT_MODE=1 needs PILOT_ADMIN_PASSWORD with at least 12 characters.");
+    if ((process.env.DEMO_SESSION_SECRET ?? "").length < 32) throw new Error("PILOT_MODE=1 needs DEMO_SESSION_SECRET with at least 32 characters.");
   }
 }
