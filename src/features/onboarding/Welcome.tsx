@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Button, Icons, siteContact } from "@/design-system";
 import { hideWelcome, showWelcome } from "./actions";
 import { welcomeCookie, type WelcomeArea } from "./areas";
+import { FeedbackLink } from "@/features/feedback/FeedbackLink";
 
 const STEPS = ["1", "2", "3"] as const;
 
@@ -21,13 +22,16 @@ export async function Welcome({ area, name, narrow }: { area: WelcomeArea; name:
 
   if (hidden) {
     return (
-      <form action={showWelcome} className="flex justify-end">
-        <input type="hidden" name="area" value={area} />
-        <input type="hidden" name="locale" value={locale} />
-        <Button type="submit" variant="ghost" size="sm" leadingIcon={<Icons.Info />}>
-          {tc("showAgain")}
-        </Button>
-      </form>
+      <div className="flex flex-wrap justify-end gap-1">
+        <FeedbackLink variant="ghost" size="sm" />
+        <form action={showWelcome}>
+          <input type="hidden" name="area" value={area} />
+          <input type="hidden" name="locale" value={locale} />
+          <Button type="submit" variant="ghost" size="sm" leadingIcon={<Icons.Info />}>
+            {tc("showAgain")}
+          </Button>
+        </form>
+      </div>
     );
   }
 
@@ -68,13 +72,17 @@ export async function Welcome({ area, name, narrow }: { area: WelcomeArea; name:
           ),
         })}
       </p>
-      <form action={hideWelcome} className="mt-5">
-        <input type="hidden" name="area" value={area} />
-        <input type="hidden" name="locale" value={locale} />
-        <Button type="submit" size="lg" leadingIcon={<Icons.Check />}>
-          {tc("gotIt")}
-        </Button>
-      </form>
+      <p className="mt-3 text-lg text-fg">{t("feedback")}</p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <form action={hideWelcome}>
+          <input type="hidden" name="area" value={area} />
+          <input type="hidden" name="locale" value={locale} />
+          <Button type="submit" size="lg" leadingIcon={<Icons.Check />}>
+            {tc("gotIt")}
+          </Button>
+        </form>
+        <FeedbackLink />
+      </div>
     </section>
   );
 }
