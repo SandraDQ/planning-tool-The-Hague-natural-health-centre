@@ -43,6 +43,11 @@
       "text": "Bepaal tot hoe lang voor een afspraak cliënten gratis kunnen annuleren. Cliënten zien dit voordat ze betalen.",
       "button": "Regels instellen"
     },
+    "bank": {
+      "title": "Je bankrekening",
+      "text": "Je IBAN, zodat het centrum weet waar je geld naartoe moet.",
+      "button": "Bankrekening invullen"
+    },
     "payments": {
       "title": "Online betalen",
       "text": "Koppel je eigen betaalaccount, zodat aanbetalingen direct naar jou gaan. We laten het je weten als dit klaar is."

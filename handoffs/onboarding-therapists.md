@@ -10,9 +10,8 @@
 - Demo: Gijs Mulder (invited) now starts with no therapies.
 
 ## Tests
-- `pnpm test`: 176 pass (3 new store tests).
-- `tests/e2e/onboarding.spec.ts`: 3 new, pass. `therapist.spec.ts` setup test updated.
+- `pnpm test`: 179 pass, 4 skipped (pilot DB tests without a database).
+- `tests/e2e/onboarding.spec.ts`: 4 new, pass. `therapist.spec.ts` setup test updated.
 - `therapist.spec.ts` "record a balance payment" fails on 28 Dec: last Thursday's first appointment is already fully paid in the seed (date-dependent, not touched here).
 
-## Next
-- "Bank account" step: the pilot-mode thread adds `getMyPayout` / `setMyPayout` (masked IBAN). Add the step when that lands.
+- **Bank account step (D61):** `/therapist/settings/bank`, a needed setup step. Live IBAN check with `src/lib/iban`, saved through `therapist.setMyPayout`; the page only ever gets the masked form. Built on the pilot-mode branch (`claude/project-thread-4nc17y`), which is merged into this one.

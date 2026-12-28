@@ -74,5 +74,23 @@
         "text": "Het welkomstbericht, of de knop Uitleg als je het bericht hebt verborgen, brengt deze rondleiding terug. Loop je vast? Bel {phone}, dan helpen we je."
       }
     }
+  },
+  "bank": {
+    "title": "Bankrekening",
+    "lead": "De rekening waarop je geld wordt uitbetaald. Alleen jij en het centrum zien deze.",
+    "menuText": "Waar je geld naartoe gaat",
+    "holder": "Naam rekeninghouder",
+    "holderHint": "De naam op je bankrekening, zoals op je bankpas.",
+    "holderError": "Vul de naam op de rekening in.",
+    "iban": "IBAN",
+    "ibanHint": "Je vindt hem op je bankpas of in je bank-app. Een Nederlandse rekening begint met NL.",
+    "ibanOk": "Dit IBAN ziet er goed uit.",
+    "ibanError": "Dit IBAN klopt niet. Controleer de letters en cijfers en probeer het opnieuw.",
+    "privacy": "We bewaren je IBAN veilig. Na het opslaan zie je alleen de laatste vier cijfers; het centrum ziet hem helemaal om je te betalen.",
+    "save": "Bankrekening opslaan",
+    "cancel": "Huidige rekening houden",
+    "change": "Bankrekening wijzigen",
+    "savedTitle": "Je bankrekening is opgeslagen",
+    "savedText": "Voor je veiligheid laten we alleen de laatste vier cijfers zien."
   }
 }

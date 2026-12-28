@@ -74,5 +74,23 @@
         "text": "The welcome message, or the Help button once you've hidden it, brings this tour back. Stuck? Call {phone} and we'll help you."
       }
     }
+  },
+  "bank": {
+    "title": "Bank account",
+    "lead": "The account where your money is paid to. Only you and the centre can see it.",
+    "menuText": "Where your money is paid to",
+    "holder": "Account holder",
+    "holderHint": "The name on your bank account, as on your bank card.",
+    "holderError": "Enter the name on the account.",
+    "iban": "IBAN",
+    "ibanHint": "You find it on your bank card or in your banking app. It starts with NL for a Dutch account.",
+    "ibanOk": "This IBAN looks right.",
+    "ibanError": "This IBAN doesn't look right. Check the letters and numbers and try again.",
+    "privacy": "We keep your IBAN safe. After saving you only see the last four digits; the centre sees it in full to pay you.",
+    "save": "Save bank account",
+    "cancel": "Keep the current account",
+    "change": "Change bank account",
+    "savedTitle": "Your bank account is saved",
+    "savedText": "For your safety we only show the last four digits."
   }
 }

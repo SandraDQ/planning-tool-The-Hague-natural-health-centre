@@ -75,3 +75,33 @@ test.describe("therapist onboarding @mobile", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("bank account step @mobile", () => {
+  test.beforeEach(async ({ browser }) => {
+    await resetDemo(browser);
+  });
+
+  test("a therapist adds their IBAN; afterwards only the last four digits show", async ({ page }, testInfo) => {
+    const errors = watchErrors(page);
+    await signIn(page, "Demo – Gijs Mulder");
+    await page.goto("/en/therapist/setup");
+    await page.getByRole("link", { name: "Add your bank account" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Bank account" })).toBeVisible();
+    await page.getByLabel("IBAN").fill("NL91 ABNA 0417 1643 01");
+    await page.getByRole("button", { name: "Save bank account" }).click();
+    await expect(page.getByText("This IBAN doesn't look right.", { exact: false })).toBeVisible();
+    await page.getByLabel("IBAN").fill("nl91abna0417164300");
+    await expect(page.getByText("This IBAN looks right.")).toBeVisible();
+    await page.getByRole("button", { name: "Save bank account" }).click();
+    await expect(page.getByText("Your bank account is saved").first()).toBeVisible();
+    await expect(page.getByText(/^NL\*\*[ *]*43 ?00$/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/^NL\*\*[ *]*43 ?00$/)).toBeVisible();
+    expect(await page.content()).not.toContain("0417164300");
+    await shot(page, "onboarding-bank", testInfo);
+    await page.goto("/en/therapist/setup");
+    const step = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Your bank account" }) });
+    await expect(step.getByText("Done")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

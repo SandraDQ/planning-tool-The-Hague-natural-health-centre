@@ -149,3 +149,11 @@ export async function saveMyTherapies(therapyIds: Id[]) {
   done();
   return result;
 }
+
+/** The therapist's bank account for payouts (D61). Returns only the masked form. */
+export async function saveMyPayout(input: { iban: string; accountHolder: string }) {
+  const { session, store } = await therapist();
+  const result = await run(() => store.therapist.setMyPayout(session, input));
+  done();
+  return result;
+}

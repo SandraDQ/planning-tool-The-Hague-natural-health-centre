@@ -4,7 +4,7 @@ import type { Session } from "@/lib/domain/types";
 import { getStore } from "@/lib/server/data";
 import { TOUR_COOKIE, tourHref } from "./tour";
 
-export type SetupStepId = "tour" | "therapies" | "profile" | "services" | "times" | "policy" | "payments" | "preview";
+export type SetupStepId = "tour" | "therapies" | "profile" | "services" | "times" | "policy" | "bank" | "payments" | "preview";
 
 export interface SetupStep {
   id: SetupStepId;
@@ -23,7 +23,7 @@ const DAY = 86_400_000;
 export async function therapistSetup(session: Session): Promise<{ steps: SetupStep[]; done: number; total: number; slug: string }> {
   const store = getStore().therapist;
   const now = Date.now();
-  const [me, services, sessionTypes, rooms, availability, blocks, policy, jar] = await Promise.all([
+  const [me, services, sessionTypes, rooms, availability, blocks, policy, payout, jar] = await Promise.all([
     store.getMe(session),
     store.listMyServices(session),
     store.listMySessionTypes(session),
@@ -31,6 +31,7 @@ export async function therapistSetup(session: Session): Promise<{ steps: SetupSt
     store.listAvailability(session),
     store.listMyBlocks(session, { start: new Date(now).toISOString(), end: new Date(now + 56 * DAY).toISOString() }),
     store.getMyPolicy(session),
+    store.getMyPayout(session),
     cookies(),
   ]);
   const hasPrivateRoom = rooms.some((r) => r.privateTherapistId === me.id);
@@ -49,6 +50,8 @@ export async function therapistSetup(session: Session): Promise<{ steps: SetupSt
       done: hasPrivateRoom ? availability.length > 0 : blocks.some((b) => b.status === "reserved"),
     },
     { id: "policy", essential: true, href: "/therapist/settings/policy", done: policy !== null },
+    // D61: where the centre pays out to; saved masked-only for the therapist.
+    { id: "bank", essential: true, href: "/therapist/settings/bank", done: payout !== null },
     { id: "payments", essential: true, href: null, done: false, later: true },
     { id: "preview", essential: false, href: `/book/therapist/${encodeURIComponent(me.slug)}`, done: false },
   ];
