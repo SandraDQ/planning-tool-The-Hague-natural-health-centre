@@ -33,3 +33,15 @@ account, a living room everyone can see, and clearer therapist rows on the "by t
   (phone + desktop). Full e2e: 104/105 pass; `therapist.spec.ts › record a balance payment` fails
   on 28 Dec because the seeded appointment it picks (last Thursday) is already fully paid. Not
   caused by this change (seed placement and payments are unchanged); date-dependent test.
+
+## Pilot mode (PR 7)
+- Merged PR 7's branch in. A fresh pilot (`createPilotState`) has the living room too.
+- Saved pilot data from before this change gets the living room **once**: new top-level key
+  `upgrades` (both states), `src/lib/server/demo/upgrades.ts`, applied in `decodeState` based on
+  what was stored. Skipped if the room id exists or the owner already has a room called
+  "Living room"/"Woonkamer"; takes number 8+ if 7 is used. The runtime saves the upgrade with the
+  next call (`upgraded` flag), so it isn't redone on every load and the owner's edits stay.
+- Old rooms without the new fields read as "no approval, not visible" (`Boolean(undefined)`).
+- Tested: `src/lib/server/pilot/codec.test.ts` (3) and a new Postgres test in
+  `tests/pilot/runtime.test.ts` (old snapshot → living room saved once; switches, a request and the
+  approval survive new server instances). Ran against a local Postgres 16: 5/5 pass.

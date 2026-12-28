@@ -26,6 +26,7 @@ import { seedRentInvoices } from "./rent-run";
 import { seedBooks, seedBooksAddons } from "./books";
 import { candidateWindows, validateInState } from "./rules";
 import { SERIES_HORIZON_WEEKS, materializeSeries } from "./series";
+import { STATE_UPGRADES } from "./upgrades";
 import type { DemoState } from "./state";
 import { MINUTE, addDays, iso, localDateOf, localToUtcIso, mondayOf, ms, overlaps } from "./time";
 
@@ -347,6 +348,24 @@ function prng(seed: number) {
   };
 }
 
+/**
+ * The living room, for events and groups: booked only after the owner says yes, and every
+ * therapist can see who has it (D49, D51). In the demo seed, a fresh pilot, and added once to
+ * saved pilot data from before it existed (see ./upgrades.ts).
+ */
+export function livingRoom(number = 7): Room {
+  return {
+    id: DEMO_IDS.rooms[7],
+    number,
+    name: "Living room",
+    kind: "shared",
+    active: true,
+    privateTherapistId: null,
+    requiresApproval: true,
+    showBookings: true,
+  };
+}
+
 export function createSeedState(now: Date = new Date()): DemoState {
   // The reference instant is Monday 00:00 of the current week, never "now" itself.
   const weekStart = mondayOf(localDateOf(now.getTime()));
@@ -433,18 +452,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
         requiresApproval: false,
         showBookings: false,
       })),
-      // The living room, for events and groups: booked only after the owner says yes,
-      // and every therapist can see who has it (D49, D51).
-      {
-        id: DEMO_IDS.rooms[7],
-        number: 7,
-        name: "Living room",
-        kind: "shared" as const,
-        active: true,
-        privateTherapistId: null,
-        requiresApproval: true,
-        showBookings: true,
-      },
+      livingRoom(),
     ],
     blockTemplates: [
       { id: DEMO_IDS.templates.morning, startTime: "08:00", endTime: "12:00", active: true },
@@ -495,6 +503,9 @@ export function createSeedState(now: Date = new Date()): DemoState {
     booksAddonFeeCents: 1000,
     rentSettings: { billingDay: 1, paymentTermDays: 14, autoSend: false },
     calendarFeedVersion: {},
+    loginLinkVersion: {},
+    payouts: {},
+    upgrades: [...STATE_UPGRADES],
     materializedUntil: horizon,
     seededAt: iso(refMs),
   };
@@ -540,6 +551,72 @@ export function createSeedState(now: Date = new Date()): DemoState {
   }
   seedBooks(state, refMs);
   return state;
+}
+
+/**
+ * Pilot start (D60): the centre as it really is, with nobody in it yet. Rooms 1–6, the block
+ * times and the therapies; no therapists, clients, bookings, invoices, costs or rent rates.
+ * The owner invites therapists and sets the rent from the admin portal.
+ */
+export function createPilotState(now: Date = new Date()): DemoState {
+  const weekStart = mondayOf(localDateOf(now.getTime()));
+  return {
+    therapies: THERAPIES.map(([slug, nl, en]) => ({ id: therapyId(slug), name: t(nl, en), active: true })),
+    rooms: [
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({
+        id: DEMO_IDS.rooms[n],
+        number: n,
+        name: `Kamer ${n}`,
+        kind: (n === 3 || n === 4 || n === 6 ? "private" : "shared") as Room["kind"],
+        active: true,
+        privateTherapistId: null,
+        requiresApproval: false,
+        showBookings: false,
+      })),
+      livingRoom(),
+    ],
+    blockTemplates: [
+      { id: DEMO_IDS.templates.morning, startTime: "08:00", endTime: "12:00", active: true },
+      { id: DEMO_IDS.templates.afternoon, startTime: "13:00", endTime: "17:00", active: true },
+      { id: DEMO_IDS.templates.evening, startTime: "18:00", endTime: "22:00", active: true },
+    ],
+    therapists: [],
+    therapistLoginEmails: {},
+    business: [],
+    services: [],
+    sessionTypes: [],
+    policies: [],
+    availability: [],
+    timeOff: [],
+    blockSeries: [],
+    blocks: [],
+    paperWindows: [],
+    clients: [],
+    clientCreatedBy: {},
+    appointments: [],
+    appointmentPayment: {},
+    intakes: [],
+    balancePayments: [],
+    appointmentPolicy: {},
+    refunds: [],
+    invoices: [],
+    invoiceSequences: {},
+    expenses: [],
+    receiptData: {},
+    bankConnections: [],
+    bankTransactions: [],
+    booksAddon: {},
+    // Placeholder until the owner sets it (Q7).
+    booksAddonFeeCents: 1000,
+    rentRates: [],
+    rentSettings: { billingDay: 1, paymentTermDays: 14, autoSend: false },
+    calendarFeedVersion: {},
+    loginLinkVersion: {},
+    payouts: {},
+    upgrades: [...STATE_UPGRADES],
+    materializedUntil: addDays(weekStart, SERIES_HORIZON_WEEKS * 7),
+    seededAt: now.toISOString(),
+  };
 }
 
 /** `nowMs` is the seed's reference instant (Monday 00:00 of this week), not the real time. */

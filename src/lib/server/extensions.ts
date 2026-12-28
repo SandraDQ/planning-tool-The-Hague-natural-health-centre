@@ -107,6 +107,17 @@ export interface TherapistExtras {
   listMyRequests(session: Session): Promise<RoomBlock[]>;
   /** Who has booked the rooms that show their bookings (D51), in range. Names and notes only. */
   listOpenRoomBookings(session: Session, range: Interval): Promise<OpenRoomBooking[]>;
+  /** Own bank account (D61), masked ("NL** **** **** **** 4300"); null when not given yet. */
+  getMyPayout(session: Session): Promise<PayoutMasked | null>;
+  /** Saves the own bank account. IBAN is checked (mod-97); "invalid" on a typo. Returns the masked form. */
+  setMyPayout(session: Session, input: { iban: string; accountHolder: string }): Promise<PayoutMasked>;
+}
+
+/** A therapist's bank account as the therapist sees it after saving (D61). */
+export interface PayoutMasked {
+  accountHolder: string;
+  ibanMasked: string;
+  updatedAt: string;
 }
 
 /** A booking in a room with `showBookings`, as every therapist sees it. */
@@ -144,6 +155,12 @@ export interface AdminExtras {
   listRoomRequests(session: Session): Promise<RoomRequest[]>;
   /** Approve (the block becomes reserved) or decline a waiting request, with an optional reason. */
   decideRoomRequest(session: Session, blockId: Id, input: { approve: boolean; reason?: string }): Promise<RoomBlock>;
+  /** A therapist's bank account in full (D61), admin only; null when not given yet. */
+  getTherapistPayout(session: Session, therapistId: Id): Promise<{ accountHolder: string; iban: string; updatedAt: string } | null>;
+  /** Current version of a therapist's personal sign-in link (pilot, D60). */
+  loginLinkVersion(session: Session, therapistId: Id): Promise<number>;
+  /** Makes a new sign-in link: the old link and every session it opened stop working. */
+  newLoginLink(session: Session, therapistId: Id): Promise<number>;
 }
 
 /** Signed-in client ("/account"). */

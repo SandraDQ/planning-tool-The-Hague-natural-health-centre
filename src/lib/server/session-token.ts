@@ -4,8 +4,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "thnhc_demo_session";
-/** Demo sessions last 7 days. */
-export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+/** Sessions last 30 days (pilot therapists sign in by link; a new link ends old sessions). */
+export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 const SECRET_KEY = Symbol.for("thnhc.demo.sessionSecret");
 

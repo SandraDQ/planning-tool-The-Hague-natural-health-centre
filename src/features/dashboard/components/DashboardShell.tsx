@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { isDemoMode, isPilotMode } from "@/lib/server/data";
 import {
   BottomNav,
   BrandLink,
@@ -90,7 +91,7 @@ export async function DashboardShell({
 
   return (
     <ToastProvider aboveTabBar={area === "therapist"}>
-      <DemoBanner />
+      {isDemoMode() && <DemoBanner pilot={isPilotMode()} />}
       <a
         href="#main"
         className="sr-only z-50 bg-surface px-4 py-3 text-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:rounded-sm"
