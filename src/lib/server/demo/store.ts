@@ -416,6 +416,18 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         return clone(a!);
       },
 
+      async confirmWithoutDeposit(appointmentId) {
+        tick();
+        const a = state.appointments.find((x) => x.id === appointmentId);
+        if (!a) fail("not_found");
+        if (a!.status === "confirmed" && !state.appointmentPayment[a!.id]) return clone(a!); // repeat: idempotent
+        if (a!.status === "cancelled") fail("hold_expired", "The hold expired");
+        if (a!.status !== "held") fail("invalid", "Appointment is not waiting for confirmation");
+        a!.status = "confirmed";
+        a!.holdExpiresAt = null;
+        return clone(a!);
+      },
+
       async failPayment(appointmentId) {
         tick();
         const a = state.appointments.find((x) => x.id === appointmentId);

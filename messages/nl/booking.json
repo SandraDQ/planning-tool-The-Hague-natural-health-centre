@@ -34,7 +34,8 @@
     "emptyText": "Er zijn op dit moment geen behandelingen online te boeken. Neem contact met ons op, dan helpen we u.",
     "notFoundTitle": "Dat konden we niet vinden",
     "notFoundText": "Deze therapeut of therapie is nu niet online te boeken. Bekijk alle behandelingen.",
-    "chooseRow": "Kies {details}"
+    "chooseRow": "Kies {details}",
+    "payAtVisit": "{price} bij de afspraak (testfase: geen aanbetaling)"
   },
   "time": {
     "title": "Kies een tijd",
@@ -191,5 +192,13 @@
     "refundPartial": "U krijgt {refund} van uw aanbetaling terug; {fee} wordt ingehouden als annuleringskosten.",
     "refundNone": "Volgens de annuleringsvoorwaarden wordt de aanbetaling van {fee} ingehouden.",
     "refundNothingPaid": "Er was geen aanbetaling gedaan, dus er wordt niets terugbetaald."
+  },
+  "pilot": {
+    "submit": "Afspraak bevestigen",
+    "noDeposit": "Testfase: geen aanbetaling. Alles wordt bij de afspraak betaald.",
+    "atVisit": "Te betalen bij de afspraak",
+    "next1": "U krijgt een bevestiging per e-mail.",
+    "next4": "U betaalt {price} bij de afspraak.",
+    "noEmail": "Testfase: er worden nog geen e-mails verstuurd."
   }
 }

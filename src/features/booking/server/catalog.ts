@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getStore } from "@/lib/server/data";
 import type { CancellationPolicy, Id, Locale, Service, SessionType, Therapist, Therapy } from "@/lib/domain/types";
 import { depositCents } from "../money";
+import { isPilotMode } from "@/lib/server/data";
 
 /** One bookable thing on the menu: a session type with its service, therapy and therapist. */
 export type MenuItem = {
@@ -58,7 +59,8 @@ export const loadCatalog = cache(async (locale: Locale): Promise<Catalog> => {
           therapyName: therapy?.name[locale] ?? service.name[locale],
           durationMin: sessionType.durationMin,
           priceCents: sessionType.priceCents,
-          depositCents: depositCents(service, sessionType),
+          // Pilot test period (D63): no deposit; the booking is confirmed without payment.
+          depositCents: isPilotMode() ? 0 : depositCents(service, sessionType),
         };
         items.push(item);
         bySessionType.set(sessionType.id, { item, service, sessionType, therapist });

@@ -78,6 +78,11 @@ export interface BookingExtras {
    * booking gets a new guest client record; it never attaches to an existing one by e-mail.
    */
   holdSlot(input: { sessionTypeId: Id; slot: Slot; client: Omit<Client, "id">; intake: IntakeInput; session?: Session | null }): Promise<Appointment>;
+  /**
+   * Pilot test period only (D63): confirms a held booking without a deposit. No payment and
+   * no deposit invoice are recorded, so the whole price is still due at the appointment.
+   */
+  confirmWithoutDeposit(appointmentId: Id): Promise<Appointment>;
 }
 
 /** A colleague on the "Who is where" page (D54): name, therapies and own room. Never clients or money. */

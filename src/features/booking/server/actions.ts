@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { deliverPendingInvoices } from "@/lib/server/invoicing/deliver";
-import { getStore } from "@/lib/server/data";
+import { getStore, isPilotMode } from "@/lib/server/data";
 import { getSession } from "@/lib/server/session";
 import type { DomainErrorCode } from "@/lib/domain/store";
 import type { Locale } from "@/lib/domain/types";
@@ -83,6 +83,18 @@ export async function holdBooking(_prev: HoldState, form: FormData): Promise<Hol
   }
 
   await rememberBooking(appointmentId);
+  if (isPilotMode()) {
+    // Test period (D63): therapists try the whole flow without paying a deposit.
+    let confirmed = true;
+    try {
+      await store.booking.confirmWithoutDeposit(appointmentId);
+    } catch (err) {
+      confirmed = false;
+      console.error("[booking] pilot confirm failed", errorCode(err) ?? "unknown");
+    }
+    if (confirmed) redirect({ href: `/book/confirmed/${appointmentId}`, locale });
+    return { status: "error", values };
+  }
   redirect({ href: `/book/pay/${appointmentId}`, locale });
   return { status: "idle" };
 }

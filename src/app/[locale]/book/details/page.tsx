@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ButtonLink, Notice } from "@/design-system";
 import { redirect } from "@/i18n/navigation";
-import { getStore } from "@/lib/server/data";
+import { getStore, isPilotMode } from "@/lib/server/data";
 import { getSession } from "@/lib/server/session";
 import { AppointmentSummary } from "@/features/booking/components/AppointmentSummary";
 import { CompactSummary } from "@/features/booking/components/CompactSummary";
@@ -70,6 +70,7 @@ export default async function BookDetailsPage({ params, searchParams }: Props) {
     <AppointmentSummary
       data={summaryData}
       start={startIso}
+      noDeposit={isPilotMode()}
       footer={
         <ButtonLink href={timeHref} variant="ghost" size="sm" className="self-start">
           {tb("change")}
@@ -89,6 +90,7 @@ export default async function BookDetailsPage({ params, searchParams }: Props) {
           signedInName={signedInName}
           therapistName={therapist.displayName}
           policyText={policy?.text[locale] ?? null}
+          noDeposit={isPilotMode()}
         />
       ) : (
         <Notice

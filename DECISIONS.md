@@ -64,6 +64,7 @@ Every decision, with date and who made it. Decisions 1–18 from the master prom
 | D61 | 2026-12-28 | Therapists' bank account (IBAN + account holder) is entered by the therapist (onboarding), checked with mod-97, shown to the therapist masked (`NL** … 4300`) and to the admin in full on the renter page. Never logged, never in feeds or e-mails. In the Supabase store it gets its own table with RLS (therapist own row, admin). | Orchestrator (default) | Decided |
 | D62 | 2026-12-28 | A shared room can be **"Only for events"** (`rooms.events_only`): clients can't book sessions there online (no slots from blocks or paper windows in it); therapists still reserve or request it. The living room is events-only by default, also in pilot data saved before this (one-time upgrade `living-room-events-only`, only where the owner hadn't chosen). The owner can switch it off per room. | Owner ("living room is mainly for the events") | Decided |
 
+| D63 | 2026-12-28 | **Test bookings without a deposit** during the pilot (D60): a client booking is confirmed straight after the details step, with no payment step, no payment record and no deposit invoice, so the whole price is still due at the appointment. The booking screens say "Testfase: geen aanbetaling". The €25 deposit (or the therapist's own amount) comes back when Mollie is connected; the demo keeps its pretend payment screen. | Owner (request) / Orchestrator (details) | Decided |
 ## Open questions (defaults apply unless the owner says otherwise)
 
 | # | Question | Default |

@@ -34,7 +34,8 @@
     "emptyText": "No treatments can be booked online at the moment. Please contact us and we will help you.",
     "notFoundTitle": "We couldn't find that",
     "notFoundText": "This therapist or therapy can't be booked online right now. Have a look at all treatments instead.",
-    "chooseRow": "Choose {details}"
+    "chooseRow": "Choose {details}",
+    "payAtVisit": "{price} at the appointment (test period: no deposit)"
   },
   "time": {
     "title": "Choose a time",
@@ -191,5 +192,13 @@
     "refundPartial": "{refund} of your deposit is refunded to you; {fee} is kept as a cancellation fee.",
     "refundNone": "Under the cancellation policy the deposit of {fee} is kept.",
     "refundNothingPaid": "No deposit had been paid, so nothing is refunded."
+  },
+  "pilot": {
+    "submit": "Confirm appointment",
+    "noDeposit": "Test period: no deposit. Everything is paid at the appointment.",
+    "atVisit": "To pay at the appointment",
+    "next1": "You will get a confirmation by e-mail.",
+    "next4": "You pay {price} at the appointment.",
+    "noEmail": "Test period: no e-mails are sent yet."
   }
 }

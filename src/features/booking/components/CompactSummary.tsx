@@ -34,8 +34,16 @@ export function CompactSummary({
           {data.serviceName} · {data.therapistName} · {t("minutes", { minutes: data.durationMin })}
         </p>
         <p className="text-sm text-fg-muted">
-          {paid ? t("summary.depositPaid") : t("summary.depositNow")} {euro(data.depositCents)} · {t("summary.balance")}{" "}
-          {euro(Math.max(0, data.priceCents - data.depositCents))}
+          {data.depositCents === 0 ? (
+            <>
+              {t("pilot.atVisit")} {euro(data.priceCents)}
+            </>
+          ) : (
+            <>
+              {paid ? t("summary.depositPaid") : t("summary.depositNow")} {euro(data.depositCents)} · {t("summary.balance")}{" "}
+              {euro(Math.max(0, data.priceCents - data.depositCents))}
+            </>
+          )}
         </p>
       </div>
       {changeHref && (
