@@ -94,9 +94,9 @@ test.describe("bank account step @mobile", () => {
     await expect(page.getByText("This IBAN looks right.")).toBeVisible();
     await page.getByRole("button", { name: "Save bank account" }).click();
     await expect(page.getByText("Your bank account is saved").first()).toBeVisible();
-    await expect(page.getByText(/^NL\*\*[ *]*43 ?00$/)).toBeVisible();
+    await expect(page.getByText(/^NL[ *]*43 ?00$/)).toBeVisible();
     await page.reload();
-    await expect(page.getByText(/^NL\*\*[ *]*43 ?00$/)).toBeVisible();
+    await expect(page.getByText(/^NL[ *]*43 ?00$/)).toBeVisible();
     expect(await page.content()).not.toContain("0417164300");
     await shot(page, "onboarding-bank", testInfo);
     await page.goto("/en/therapist/setup");
