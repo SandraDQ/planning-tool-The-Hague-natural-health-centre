@@ -103,7 +103,24 @@ export interface TherapistExtras {
   listOutstanding(session: Session): Promise<OutstandingSession[]>;
   /** Issues (and queues for e-mail) the final invoice before the balance is paid. Idempotent. */
   sendFinalInvoice(session: Session, appointmentId: Id): Promise<Invoice>;
+  /** Own room requests that have not ended: waiting ("requested") and declined, by start. */
+  listMyRequests(session: Session): Promise<RoomBlock[]>;
+  /** Who has booked the rooms that show their bookings (D51), in range. Names and notes only. */
+  listOpenRoomBookings(session: Session, range: Interval): Promise<OpenRoomBooking[]>;
 }
+
+/** A booking in a room with `showBookings`, as every therapist sees it. */
+export interface OpenRoomBooking {
+  id: Id;
+  roomId: Id;
+  period: Interval;
+  therapistName: string;
+  note: string | null;
+  mine: boolean;
+}
+
+/** A room request for the admin's approval list. */
+export type RoomRequest = RoomBlock & { therapistName: string };
 
 export interface AdminExtras {
   /** Replaces the contract version: appointments carry `clientFirstName`. */
@@ -120,6 +137,13 @@ export interface AdminExtras {
   sendRentInvoices(session: Session, invoiceIds: Id[]): Promise<Invoice[]>;
   /** Marks an issued rent invoice paid on a date, or unpaid again (null). */
   setRentInvoicePaid(session: Session, invoiceId: Id, paidOn: string | null): Promise<Invoice>;
+  /**
+   * Room requests (D49): every waiting request that has not ended, and the ones decided in
+   * the last 30 days. Waiting first (soonest first), then decided (newest decision first).
+   */
+  listRoomRequests(session: Session): Promise<RoomRequest[]>;
+  /** Approve (the block becomes reserved) or decline a waiting request, with an optional reason. */
+  decideRoomRequest(session: Session, blockId: Id, input: { approve: boolean; reason?: string }): Promise<RoomBlock>;
 }
 
 /** Signed-in client ("/account"). */

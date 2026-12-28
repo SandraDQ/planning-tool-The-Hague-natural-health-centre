@@ -14,7 +14,9 @@
     "renters": "Huurders",
     "rent": "Huur",
     "therapies": "Therapieën",
-    "paper": "Papieren agenda"
+    "paper": "Papieren agenda",
+    "requests": "Aanvragen",
+    "requestsWaiting": "Aanvragen ({count})"
   },
   "errors": {
     "slot_taken": "Die tijd is net bezet. Kies een andere.",
@@ -65,7 +67,10 @@
       "rent": "Huur",
       "rentText": "Prijzen per kamer, factuurdag en de schatting voor deze maand."
     },
-    "roomNumber": "Kamer {number}"
+    "roomNumber": "Kamer {number}",
+    "requestsTitle": "{count, plural, one {# aanvraag voor een ruimte wacht op je} other {# aanvragen voor een ruimte wachten op je}}",
+    "requestsText": "Een therapeut vroeg een ruimte aan die jouw goedkeuring nodig heeft. Zeg ja of nee.",
+    "requestsButton": "Bekijk de aanvragen"
   },
   "rooms": {
     "title": "Kamers",
@@ -105,7 +110,14 @@
     "timeError": "Het einde moet na het begin liggen.",
     "save": "Opslaan",
     "cancel": "Annuleren",
-    "saved": "Opgeslagen"
+    "saved": "Opgeslagen",
+    "bookingRules": "Deze ruimte boeken",
+    "requiresApproval": "Boekingen hebben mijn goedkeuring nodig",
+    "requiresApprovalHint": "Vraagt een therapeut deze ruimte aan, dan is die pas geboekt als je ja zegt. De aanvragen vind je onder Aanvragen.",
+    "showBookings": "Iedereen ziet wie er geboekt heeft",
+    "showBookingsHint": "Alle therapeuten zien wie deze ruimte gebruikt, wanneer en waarvoor. Handig voor de woonkamer.",
+    "approvalBadge": "Goedkeuring nodig",
+    "openBadge": "Zichtbaar voor iedereen"
   },
   "renters": {
     "title": "Huurders",
@@ -363,5 +375,39 @@
     "save": "Venster openen",
     "opened": "Venster geopend",
     "openedText": "Cliënten kunnen deze tijd nu online boeken."
+  },
+  "requests": {
+    "title": "Aanvragen voor ruimtes",
+    "lead": "Sommige ruimtes zijn pas geboekt als je ja zegt. Hier zie je wie iets aanvroeg, voor wanneer en waarvoor.",
+    "waitingTitle": "{count, plural, =0 {Wacht op je} other {Wacht op je (#)}}",
+    "emptyTitle": "Er wacht niets",
+    "emptyText": "Nieuwe aanvragen voor {rooms} verschijnen hier.",
+    "emptyNoRooms": "Nog geen enkele ruimte heeft jouw goedkeuring nodig. Zet het aan bij een ruimte onder Kamers.",
+    "toRooms": "Naar Kamers",
+    "who": "{name} vraagt {room} aan",
+    "whatFor": "Waarvoor",
+    "noNote": "Geen omschrijving gegeven.",
+    "askedOn": "Aangevraagd op {date}",
+    "approveExplains": "Keur je het goed, dan is de ruimte geboekt voor {name} en kunnen andere therapeuten deze tijd niet meer nemen.",
+    "approve": "Goedkeuren",
+    "approved": "Goedgekeurd",
+    "approvedText": "De ruimte is geboekt voor {name}.",
+    "decline": "Nee zeggen",
+    "declineTitle": "Nee zeggen tegen {name}?",
+    "declineExplains": "De tijd komt weer vrij. De therapeut zie jew antwoord op de pagina Kamerblokken.",
+    "reasonLabel": "Reden",
+    "reasonHint": "De therapeut ziet dit. Bijvoorbeeld: \"De woonkamer is die dag bezet door een workshop.\"",
+    "declineConfirm": "Nee zeggen",
+    "declined": "Aanvraag afgewezen",
+    "cancel": "Annuleren",
+    "decidedTitle": "Beantwoord in de afgelopen 30 dagen",
+    "decidedText": "Voor je overzicht. Goedgekeurde boekingen staan ook in het kamerrooster.",
+    "reasonShown": "Reden: {reason}",
+    "status": {
+      "waiting": "Wacht",
+      "approved": "Goedgekeurd",
+      "declined": "Afgewezen",
+      "released": "Later geannuleerd"
+    }
   }
 }

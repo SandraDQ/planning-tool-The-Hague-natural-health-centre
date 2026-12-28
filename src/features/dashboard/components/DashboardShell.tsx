@@ -23,10 +23,13 @@ import { Welcome } from "@/features/onboarding/Welcome";
 export async function DashboardShell({
   area,
   displayName,
+  waitingRequests = 0,
   children,
 }: {
   area: "admin" | "therapist";
   displayName: string;
+  /** Admin: room requests waiting for a yes or no, shown in the menu. */
+  waitingRequests?: number;
   children: ReactNode;
 }) {
   const locale = await getLocale();
@@ -40,6 +43,11 @@ export async function DashboardShell({
       ? [
           { href: "/admin", label: t("nav.overview"), icon: <Icons.Home />, match: "exact" },
           { href: "/admin/grid", label: t("nav.grid"), icon: <Icons.Grid /> },
+          {
+            href: "/admin/requests",
+            label: waitingRequests > 0 ? t("nav.requestsWaiting", { count: waitingRequests }) : t("nav.requests"),
+            icon: <Icons.Check />,
+          },
           { href: "/admin/paper", label: t("nav.paper"), icon: <Icons.CalendarIcon /> },
           { href: "/admin/rooms", label: t("nav.rooms"), icon: <Icons.Door /> },
           { href: "/admin/renters", label: t("nav.renters"), icon: <Icons.Users /> },

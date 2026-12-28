@@ -4,7 +4,7 @@
 // confirmation, snapshots (D6), intake kept apart and never shown to admin.
 
 import { randomUUID } from "node:crypto";
-import { DomainError, type DomainErrorCode } from "@/lib/domain/store";
+import { DomainError, type DomainErrorCode, type ReserveBlockInput } from "@/lib/domain/store";
 import type {
   Appointment,
   BlockTemplate,
@@ -23,7 +23,7 @@ import type {
   TherapistBusiness,
 } from "@/lib/domain/types";
 import type { AppStore, ManualClientInput } from "../extensions";
-import { holdExpiresAt } from "@/lib/scheduling";
+import { holdExpiresAt, holdsRoom } from "@/lib/scheduling";
 import { createBooksArea } from "./books";
 import { insertAppointment, makeAppointment, sessionTypeContext } from "./build";
 import { cancellationTerms } from "./cancellation";
@@ -31,7 +31,7 @@ import { appointmentMoney, invoicesOf, onDepositPaid, onDepositRefunded, syncFin
 import { issueRentInvoices, monthBounds, prepareRentRun } from "./rent-run";
 import { feedEvents } from "./feeds";
 import { feedKey, type FeedSubject } from "../calendar-feed/token";
-import { checkReleaseBlock, checkReserveBlock, findSlots, occupies, roomHasFutureBookings, validateInState } from "./rules";
+import { blockConflicts, checkReleaseBlock, checkReserveBlock, findSlots, occupies, roomHasFutureBookings, validateInState } from "./rules";
 import { SERIES_HORIZON_WEEKS, materializeSeries } from "./series";
 import type { DemoState } from "./state";
 import { MINUTE, addDays, mondayOf, contains, isDate, isTime, isValidInterval, iso, isoWeekday, localDateOf, localToUtcIso, ms, overlaps } from "./time";
@@ -210,27 +210,55 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
     return { start: localToUtcIso(date, template.startTime), end: localToUtcIso(date, template.endTime) };
   }
 
-  /** Reserve one block, or a weekly series starting on `date` (therapist or admin). */
-  function createBlocks(
-    therapistId: Id,
-    input: { roomId: Id; blockTemplateId: Id; date: string; weekly?: boolean },
-    actor: "therapist" | "admin",
-  ): RoomBlock[] {
+  /**
+   * Reserve one block, or a weekly series starting on `date` (therapist or admin).
+   * In a room that needs approval, a therapist sends a one-day request instead (D49, D50):
+   * status "requested", a block time or own times, and an optional note.
+   */
+  function createBlocks(therapistId: Id, input: ReserveBlockInput, actor: "therapist" | "admin"): RoomBlock[] {
     const room = state.rooms.find((r) => r.id === input?.roomId);
     if (!room || !room.active || room.kind !== "shared") fail("invalid", "Blocks can only be reserved in an active shared room");
-    const template = state.blockTemplates.find((t) => t.id === input.blockTemplateId && t.active);
-    if (!template) fail("invalid", "Unknown block time");
     if (!isDate(input.date)) fail("invalid", "Invalid date");
-    const period = blockPeriod(template!, input.date);
+    const approvalRoom = Boolean(room!.requiresApproval);
+    const isRequest = actor === "therapist" && approvalRoom;
+    let template: BlockTemplate | undefined;
+    let period: Interval;
+    if (input.blockTemplateId) {
+      template = state.blockTemplates.find((t) => t.id === input.blockTemplateId && t.active);
+      if (!template) fail("invalid", "Unknown block time");
+      period = blockPeriod(template!, input.date);
+    } else {
+      // Own times: only in rooms that need approval. One day, 15-minute steps, at least 30 minutes.
+      const { startTime, endTime } = input;
+      if (!approvalRoom) fail("invalid", "Choose one of the block times");
+      if (!isTime(startTime) || !isTime(endTime) || startTime! >= endTime!) fail("invalid", "Invalid times");
+      const quarter = (t: string) => Number(t.slice(3, 5)) % 15 === 0;
+      if (!quarter(startTime!) || !quarter(endTime!)) fail("invalid", "Use times in steps of 15 minutes");
+      period = { start: localToUtcIso(input.date, startTime!), end: localToUtcIso(input.date, endTime!) };
+      if (ms(period.end) - ms(period.start) < 30 * MINUTE) fail("invalid", "A booking is at least 30 minutes");
+    }
+    if (isRequest && input.weekly) fail("invalid", "Requests are for one day at a time");
+    const note = typeof input.note === "string" ? input.note.trim().slice(0, 200) || null : null;
+    if (input.note !== undefined && input.note !== null && typeof input.note !== "string") fail("invalid", "Invalid note");
     // Stricter than the engine (which lets admin override): nobody books a block in the past.
-    if (actor === "admin" && ms(period.start) <= now()) fail("invalid", "This date is in the past");
-    const code = checkReserveBlock(state, { roomId: room!.id, therapistId, period }, actor, now());
+    if (actor === "admin" && ms(period!.start) <= now()) fail("invalid", "This date is in the past");
+    const code = checkReserveBlock(state, { roomId: room!.id, therapistId, period: period! }, actor, now());
     if (code === "forbidden") fail("forbidden", "This block has already started");
     if (code === "block_taken") fail("block_taken", "Someone else already has this block");
     if (code) fail(code);
 
-    if (!input.weekly) {
-      const block: RoomBlock = { id: randomUUID(), roomId: room!.id, therapistId, period, seriesId: null, status: "reserved" };
+    if (!input.weekly || !template) {
+      if (input.weekly && !template) fail("invalid", "Weekly blocks need a block time");
+      const block: RoomBlock = {
+        id: randomUUID(),
+        roomId: room!.id,
+        therapistId,
+        period: period!,
+        seriesId: null,
+        status: isRequest ? "requested" : "reserved",
+        note,
+        ...(isRequest ? { requestedAt: iso(now()), decidedAt: null, declineReason: null } : {}),
+      };
       state.blocks.push(block);
       return [clone(block)];
     }
@@ -458,6 +486,11 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         const me = asTherapist(session);
         const block = state.blocks.find((b) => b.id === blockId);
         if (block && block.therapistId !== me.id) fail("forbidden");
+        // Withdrawing a waiting request frees the time at once (nothing can be booked in it yet).
+        if (block?.status === "requested") {
+          block.status = "released";
+          return;
+        }
         release(block, "therapist");
       },
       async addManualBooking(session, input) {
@@ -641,9 +674,35 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         checkRange(range);
         const shared = new Set(state.rooms.filter((r) => r.kind === "shared").map((r) => r.id));
         return state.blocks
-          .filter((b) => b.status === "reserved" && shared.has(b.roomId) && overlaps(b.period, range))
+          .filter((b) => holdsRoom(b) && shared.has(b.roomId) && overlaps(b.period, range))
           .sort((a, b) => ms(a.period.start) - ms(b.period.start))
-          .map((b) => ({ id: b.id, roomId: b.roomId, period: clone(b.period), mine: b.therapistId === me.id }));
+          .map((b) => ({ id: b.id, roomId: b.roomId, period: clone(b.period), mine: b.therapistId === me.id, pending: b.status === "requested" }));
+      },
+      async listMyRequests(session) {
+        const me = asTherapist(session);
+        return clone(
+          state.blocks
+            .filter((b) => b.therapistId === me.id && (b.status === "requested" || (b.status === "declined" && b.decidedAt)) && ms(b.period.end) > now())
+            .sort((a, b) => ms(a.period.start) - ms(b.period.start)),
+        );
+      },
+      async listOpenRoomBookings(session, range) {
+        const me = asTherapist(session);
+        checkRange(range);
+        // D51: only rooms the admin marked "everyone can see who is booked". Name and note, nothing else.
+        const open = new Set(state.rooms.filter((r) => r.active && r.kind === "shared" && r.showBookings).map((r) => r.id));
+        const nameOf = new Map(state.therapists.map((t) => [t.id, t.displayName]));
+        return state.blocks
+          .filter((b) => b.status === "reserved" && open.has(b.roomId) && overlaps(b.period, range))
+          .sort((a, b) => ms(a.period.start) - ms(b.period.start))
+          .map((b) => ({
+            id: b.id,
+            roomId: b.roomId,
+            period: clone(b.period),
+            therapistName: nameOf.get(b.therapistId) ?? "—",
+            note: b.note ?? null,
+            mine: b.therapistId === me.id,
+          }));
       },
       // ----- extras (see ../extensions.ts) -----
       async listMySessionTypes(session) {
@@ -749,7 +808,20 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         const privateTherapistId = room.kind === "private" ? room.privateTherapistId ?? null : null;
         if (privateTherapistId && !state.therapists.some((t) => t.id === privateTherapistId)) fail("invalid", "Unknown therapist");
         if (state.rooms.some((r) => r.number === room.number && r.id !== room.id)) fail("invalid", "Room number already in use");
-        const fields = { number: room.number, name: room.name.trim(), kind: room.kind, active: room.active, privateTherapistId };
+        for (const flag of [room.requiresApproval, room.showBookings]) {
+          if (flag !== undefined && typeof flag !== "boolean") fail("invalid", "Invalid room");
+        }
+        // Approval and "everyone sees who is booked" are for shared rooms only.
+        const shared = room.kind === "shared";
+        const fields = {
+          number: room.number,
+          name: room.name.trim(),
+          kind: room.kind,
+          active: room.active,
+          privateTherapistId,
+          requiresApproval: shared && Boolean(room.requiresApproval),
+          showBookings: shared && Boolean(room.showBookings),
+        };
         if (room.id) {
           const existing = state.rooms.find((r) => r.id === room.id);
           if (!existing) fail("not_found");
@@ -760,7 +832,7 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
             fail("block_has_appointments", "Move or cancel this room's future bookings first");
           }
           if (existing!.kind === "shared" && fields.kind === "private") {
-            const futureBlocks = state.blocks.some((b) => b.roomId === existing!.id && b.status === "reserved" && ms(b.period.end) > now());
+            const futureBlocks = state.blocks.some((b) => b.roomId === existing!.id && holdsRoom(b) && ms(b.period.end) > now());
             if (futureBlocks) fail("invalid", "Release this room's future blocks first");
           }
           Object.assign(existing!, fields);
@@ -992,6 +1064,39 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         if (w!.status === "filled") fail("invalid", "This window is already booked");
         w!.status = "closed";
         return clone(w!);
+      },
+      async listRoomRequests(session) {
+        asAdmin(session);
+        const nameOf = new Map(state.therapists.map((t) => [t.id, t.displayName]));
+        const since = now() - 30 * 86_400_000;
+        const waiting = state.blocks
+          .filter((b) => b.status === "requested" && ms(b.period.end) > now())
+          .sort((a, b) => ms(a.period.start) - ms(b.period.start));
+        const decided = state.blocks
+          .filter((b) => b.decidedAt && ms(b.decidedAt) >= since && (b.status === "reserved" || b.status === "declined" || b.status === "released"))
+          .sort((a, b) => ms(b.decidedAt!) - ms(a.decidedAt!));
+        return clone([...waiting, ...decided].map((b) => ({ ...b, therapistName: nameOf.get(b.therapistId) ?? "—" })));
+      },
+      async decideRoomRequest(session, blockId, input) {
+        asAdmin(session);
+        const block = state.blocks.find((b) => b.id === blockId);
+        if (!block) fail("not_found");
+        if (block!.status !== "requested") fail("invalid", "This request was already decided or withdrawn");
+        if (typeof input?.approve !== "boolean") fail("invalid");
+        if (input.reason !== undefined && input.reason !== null && (typeof input.reason !== "string" || input.reason.length > 300)) {
+          fail("invalid", "The reason is too long");
+        }
+        if (input.approve) {
+          if (ms(block!.period.start) <= now()) fail("invalid", "This request is in the past");
+          if (blockConflicts(state, block!.roomId, block!.period, block!.id)) fail("block_taken", "Someone else already has this time");
+          block!.status = "reserved";
+          block!.declineReason = null;
+        } else {
+          block!.status = "declined";
+          block!.declineReason = input.reason?.trim() || null;
+        }
+        block!.decidedAt = iso(now());
+        return clone(block!);
       },
       async listRentInvoices(session, month) {
         asAdmin(session);

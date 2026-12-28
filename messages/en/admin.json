@@ -14,7 +14,9 @@
     "renters": "Renters",
     "rent": "Rent",
     "therapies": "Therapies",
-    "paper": "Paper calendar"
+    "paper": "Paper calendar",
+    "requests": "Requests",
+    "requestsWaiting": "Requests ({count})"
   },
   "errors": {
     "slot_taken": "That time has just been taken. Please choose another.",
@@ -65,7 +67,10 @@
       "rent": "Rent",
       "rentText": "Prices per room, invoicing day and this month's estimate."
     },
-    "roomNumber": "Room {number}"
+    "roomNumber": "Room {number}",
+    "requestsTitle": "{count, plural, one {# room request is waiting for you} other {# room requests are waiting for you}}",
+    "requestsText": "A therapist asked for a room that needs your approval. Say yes or no.",
+    "requestsButton": "Look at the requests"
   },
   "rooms": {
     "title": "Rooms",
@@ -105,7 +110,14 @@
     "timeError": "The end must be after the start.",
     "save": "Save",
     "cancel": "Cancel",
-    "saved": "Saved"
+    "saved": "Saved",
+    "bookingRules": "Booking this room",
+    "requiresApproval": "Bookings need my approval",
+    "requiresApprovalHint": "When a therapist asks for this room, it is only booked after you say yes. You find the requests under Requests.",
+    "showBookings": "Everyone can see who has booked it",
+    "showBookingsHint": "All therapists see who uses this room and when, with what it is for. Handy for the living room.",
+    "approvalBadge": "Needs approval",
+    "openBadge": "Visible to all"
   },
   "renters": {
     "title": "Renters",
@@ -363,5 +375,39 @@
     "save": "Open window",
     "opened": "Window opened",
     "openedText": "Clients can now book this time online."
+  },
+  "requests": {
+    "title": "Room requests",
+    "lead": "Some rooms are only booked after you say yes. Here you see who asked, for when, and what for.",
+    "waitingTitle": "{count, plural, =0 {Waiting for you} other {Waiting for you (#)}}",
+    "emptyTitle": "Nothing is waiting",
+    "emptyText": "New requests for {rooms} will appear here.",
+    "emptyNoRooms": "No room needs your approval yet. Switch it on for a room under Rooms.",
+    "toRooms": "Go to Rooms",
+    "who": "{name} asks for {room}",
+    "whatFor": "What it is for",
+    "noNote": "No description given.",
+    "askedOn": "Asked on {date}",
+    "approveExplains": "When you approve, the room is booked for {name} and other therapists can no longer take this time.",
+    "approve": "Approve",
+    "approved": "Approved",
+    "approvedText": "The room is booked for {name}.",
+    "decline": "Say no",
+    "declineTitle": "Say no to {name}?",
+    "declineExplains": "The time becomes free again. The therapist sees your answer on their Room blocks page.",
+    "reasonLabel": "Reason",
+    "reasonHint": "The therapist sees this. For example: \"The living room is used for a workshop that day.\"",
+    "declineConfirm": "Say no",
+    "declined": "Request declined",
+    "cancel": "Cancel",
+    "decidedTitle": "Answered in the last 30 days",
+    "decidedText": "For your overview. Approved bookings are also in the room grid.",
+    "reasonShown": "Reason: {reason}",
+    "status": {
+      "waiting": "Waiting",
+      "approved": "Approved",
+      "declined": "Declined",
+      "released": "Cancelled later"
+    }
   }
 }
