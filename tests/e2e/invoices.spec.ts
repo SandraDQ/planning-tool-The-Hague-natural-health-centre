@@ -5,6 +5,9 @@ import { amsDay, resetDemo, shot, signIn, watchErrors } from "./helpers";
 /* Invoicing (master prompt 9.3, 9.4): therapist payments page, admin rent run, client invoices, PDF access. */
 
 async function axe(page: Page) {
+  // Next streams the page metadata: after a client-side navigation the <title> can arrive a moment
+  // after the content. Wait for it so the scan sees the finished page.
+  await page.waitForFunction(() => Boolean(document.querySelector("head title")?.textContent?.trim()));
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`);
 }
