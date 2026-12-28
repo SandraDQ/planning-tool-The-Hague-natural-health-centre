@@ -31,7 +31,9 @@ export function RoomsManager({ rooms, templates, therapists }: { rooms: Room[]; 
             variant="secondary"
             size="sm"
             leadingIcon={<Icons.Plus />}
-            onClick={() => setRoom({ number: nextNumber, name: "", kind: "shared", active: true, privateTherapistId: null })}
+            onClick={() =>
+              setRoom({ number: nextNumber, name: "", kind: "shared", active: true, privateTherapistId: null, requiresApproval: false, showBookings: false })
+            }
           >
             {t("add")}
           </Button>
@@ -55,8 +57,13 @@ export function RoomsManager({ rooms, templates, therapists }: { rooms: Room[]; 
                       {r.kind === "private" && (
                         <span>· {r.privateTherapistId ? nameOf.get(r.privateTherapistId) : t("unassigned")}</span>
                       )}
+                      {r.kind === "shared" && r.requiresApproval && <span className="sm:hidden">· {t("approvalBadge")}</span>}
                     </p>
                   </div>
+                  <span className="hidden flex-wrap justify-end gap-2 sm:flex">
+                    {r.kind === "shared" && r.requiresApproval && <Badge tone="warning">{t("approvalBadge")}</Badge>}
+                    {r.kind === "shared" && r.showBookings && <Badge tone="accent">{t("openBadge")}</Badge>}
+                  </span>
                   {!r.active && <Badge tone="neutral">{t("inactive")}</Badge>}
                   <Button
                     variant="ghost"
@@ -135,6 +142,8 @@ function RoomSheet({ draft, therapists, onClose }: { draft: RoomDraft; therapist
           ...value,
           name: value.name.trim(),
           privateTherapistId: value.kind === "private" ? value.privateTherapistId : null,
+          requiresApproval: value.kind === "shared" && Boolean(value.requiresApproval),
+          showBookings: value.kind === "shared" && Boolean(value.showBookings),
         }),
       { success: t("saved"), onSuccess: onClose },
     );
@@ -193,6 +202,23 @@ function RoomSheet({ draft, therapists, onClose }: { draft: RoomDraft; therapist
             options={[{ value: "", label: t("unassigned") }, ...therapists.map((x) => ({ value: x.id, label: x.displayName }))]}
             hint={t("assignedHint")}
           />
+        )}
+        {value.kind === "shared" && (
+          <fieldset className="flex flex-col gap-3 rounded-md border border-border p-4">
+            <legend className="px-1 text-base font-medium">{t("bookingRules")}</legend>
+            <Checkbox
+              label={t("requiresApproval")}
+              description={t("requiresApprovalHint")}
+              checked={Boolean(value.requiresApproval)}
+              onChange={(e) => setValue({ ...value, requiresApproval: e.target.checked })}
+            />
+            <Checkbox
+              label={t("showBookings")}
+              description={t("showBookingsHint")}
+              checked={Boolean(value.showBookings)}
+              onChange={(e) => setValue({ ...value, showBookings: e.target.checked })}
+            />
+          </fieldset>
         )}
         <Checkbox
           label={t("active")}

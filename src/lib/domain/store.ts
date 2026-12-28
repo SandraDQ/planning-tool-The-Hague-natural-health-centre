@@ -50,6 +50,18 @@ export class DomainError extends Error {
   }
 }
 
+/** A block time (`blockTemplateId`) or, in a room that needs approval, own times (local "HH:MM"). */
+export interface ReserveBlockInput {
+  roomId: Id;
+  blockTemplateId?: Id;
+  startTime?: string;
+  endTime?: string;
+  date: string;
+  weekly?: boolean;
+  /** What the room is for (requests only, max 200). */
+  note?: string;
+}
+
 /** Public, anonymous reads for the website and booking flow. */
 export interface PublicStore {
   listTherapies(): Promise<Therapy[]>;
@@ -83,7 +95,11 @@ export interface TherapistStore {
   listMyAppointments(session: Session, range: Interval): Promise<Appointment[]>;
   listMyBlocks(session: Session, range: Interval): Promise<RoomBlock[]>;
   listClients(session: Session, ids: Id[]): Promise<Client[]>;
-  reserveBlock(session: Session, input: { roomId: Id; blockTemplateId: Id; date: string; weekly?: boolean }): Promise<RoomBlock[]>;
+  /**
+   * Reserves a block (or a weekly series). In a room that needs approval it sends a one-day
+   * request instead (status "requested"), with a block time or own times and an optional note.
+   */
+  reserveBlock(session: Session, input: ReserveBlockInput): Promise<RoomBlock[]>;
   releaseBlock(session: Session, blockId: Id): Promise<void>;
   addManualBooking(session: Session, input: { sessionTypeId: Id; slot: Slot; client: Omit<Client, "id"> }): Promise<Appointment>;
   cancelAppointment(session: Session, appointmentId: Id, by: "therapist"): Promise<Appointment>;
@@ -102,7 +118,7 @@ export interface TherapistStore {
   listRooms(session: Session): Promise<Room[]>;
   listBlockTemplates(session: Session): Promise<BlockTemplate[]>;
   /** Reserved shared-room blocks in range, anonymised: who holds them is hidden unless it is the caller. */
-  listTakenBlocks(session: Session, range: Interval): Promise<Array<Pick<RoomBlock, "id" | "roomId" | "period"> & { mine: boolean }>>;
+  listTakenBlocks(session: Session, range: Interval): Promise<Array<Pick<RoomBlock, "id" | "roomId" | "period"> & { mine: boolean; pending?: boolean }>>;
 }
 
 /** Admin: rooms, renters (therapists), rent configuration, overview. Never intake. */

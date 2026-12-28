@@ -14,7 +14,7 @@ import {
   weekRange,
 } from "@/features/dashboard/time";
 
-/** "Who is where" (D50): which colleague uses which room on a day. Names and times only. */
+/** "Who is where" (D54): which colleague uses which room on a day. Names and times only. */
 export default async function TherapistCentrePage({
   params,
   searchParams,

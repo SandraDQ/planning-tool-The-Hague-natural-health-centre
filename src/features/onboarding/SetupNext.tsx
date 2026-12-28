@@ -5,7 +5,7 @@ import { therapistSetup, type SetupStepId } from "./setup";
 
 /**
  * At the bottom of each setup screen while setup isn't finished: one big button to the next
- * open step, so a new therapist can fill in everything in one go (D51) instead of going back
+ * open step, so a new therapist can fill in everything in one go (D55) instead of going back
  * to the list each time.
  */
 export async function SetupNext({

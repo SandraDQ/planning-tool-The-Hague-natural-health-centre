@@ -16,6 +16,7 @@ import type {
   Therapist,
 } from "@/lib/domain/types";
 import type { ManualClientInput } from "@/lib/server/extensions";
+import type { ReserveBlockInput } from "@/lib/domain/store";
 import { deliverPendingInvoices } from "@/lib/server/invoicing/deliver";
 import { run } from "./run";
 import { dayRange } from "../time";
@@ -29,10 +30,12 @@ function done() {
   revalidatePath("/[locale]/therapist", "layout");
 }
 
-export async function reserveBlock(input: { roomId: Id; blockTemplateId: Id; date: string; weekly?: boolean }) {
+/** Reserves a block, or sends a request in a room that needs the owner's approval (D49). */
+export async function reserveBlock(input: ReserveBlockInput) {
   const { session, store } = await therapist();
   const result = await run(() => store.therapist.reserveBlock(session, input));
   done();
+  revalidatePath("/[locale]/admin", "layout");
   return result;
 }
 
@@ -40,6 +43,7 @@ export async function releaseBlock(blockId: Id) {
   const { session, store } = await therapist();
   const result = await run(() => store.therapist.releaseBlock(session, blockId).then(() => null));
   done();
+  revalidatePath("/[locale]/admin", "layout");
   return result;
 }
 
@@ -142,7 +146,7 @@ export async function deleteTimeOff(timeOffId: Id) {
   return result;
 }
 
-/** The therapist's own therapies (D49). */
+/** The therapist's own therapies (D53). */
 export async function saveMyTherapies(therapyIds: Id[]) {
   const { session, store } = await therapist();
   const result = await run(() => store.therapist.setMyTherapies(session, therapyIds));

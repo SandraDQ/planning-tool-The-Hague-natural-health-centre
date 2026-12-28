@@ -51,6 +51,7 @@ export {
   canReleaseBlock,
   canReserveBlock,
   expandBlockSeries,
+  holdsRoom,
   type BlockActor,
   type CanReleaseBlockInput,
   type CanReserveBlockInput,

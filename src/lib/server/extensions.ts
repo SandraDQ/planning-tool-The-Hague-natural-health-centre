@@ -80,7 +80,7 @@ export interface BookingExtras {
   holdSlot(input: { sessionTypeId: Id; slot: Slot; client: Omit<Client, "id">; intake: IntakeInput; session?: Session | null }): Promise<Appointment>;
 }
 
-/** A colleague on the "Who is where" page (D50): name, therapies and own room. Never clients or money. */
+/** A colleague on the "Who is where" page (D54): name, therapies and own room. Never clients or money. */
 export interface Colleague {
   id: Id;
   displayName: string;
@@ -90,7 +90,7 @@ export interface Colleague {
   me: boolean;
 }
 
-/** "Who is where" (D50): every active room, the colleagues, and who holds each shared-room block. */
+/** "Who is where" (D54): every active room, the colleagues, and who holds each shared-room block. */
 export interface CentreOverview {
   /** Active rooms, with the real holder of each private room. */
   rooms: Room[];
@@ -101,11 +101,11 @@ export interface CentreOverview {
 
 export interface TherapistExtras {
   /**
-   * The therapist chooses their own therapies (D49). Active therapies only; a therapy that a
+   * The therapist chooses their own therapies (D53). Active therapies only; a therapy that a
    * live (not archived) service uses can't be removed. Moves "invited" to "in_progress".
    */
   setMyTherapies(session: Session, therapyIds: Id[]): Promise<Therapist>;
-  /** "Who is where" for one range (max 62 days): rooms, colleagues and block holders (D50). */
+  /** "Who is where" for one range (max 62 days): rooms, colleagues and block holders (D54). */
   whoIsWhere(session: Session, range: Interval): Promise<CentreOverview>;
   /** Replaces the contract version: phone/paper clients need only a first name. */
   addManualBooking(session: Session, input: { sessionTypeId: Id; slot: Slot; client: ManualClientInput }): Promise<Appointment>;
@@ -130,6 +130,10 @@ export interface TherapistExtras {
   listOutstanding(session: Session): Promise<OutstandingSession[]>;
   /** Issues (and queues for e-mail) the final invoice before the balance is paid. Idempotent. */
   sendFinalInvoice(session: Session, appointmentId: Id): Promise<Invoice>;
+  /** Own room requests that have not ended: waiting ("requested") and declined, by start. */
+  listMyRequests(session: Session): Promise<RoomBlock[]>;
+  /** Who has booked the rooms that show their bookings (D51), in range. Names and notes only. */
+  listOpenRoomBookings(session: Session, range: Interval): Promise<OpenRoomBooking[]>;
   /** Own bank account (D61), masked ("NL** **** **** **** 4300"); null when not given yet. */
   getMyPayout(session: Session): Promise<PayoutMasked | null>;
   /** Saves the own bank account. IBAN is checked (mod-97); "invalid" on a typo. Returns the masked form. */
@@ -142,6 +146,19 @@ export interface PayoutMasked {
   ibanMasked: string;
   updatedAt: string;
 }
+
+/** A booking in a room with `showBookings`, as every therapist sees it. */
+export interface OpenRoomBooking {
+  id: Id;
+  roomId: Id;
+  period: Interval;
+  therapistName: string;
+  note: string | null;
+  mine: boolean;
+}
+
+/** A room request for the admin's approval list. */
+export type RoomRequest = RoomBlock & { therapistName: string };
 
 export interface AdminExtras {
   /** Replaces the contract version: appointments carry `clientFirstName`. */
@@ -158,6 +175,13 @@ export interface AdminExtras {
   sendRentInvoices(session: Session, invoiceIds: Id[]): Promise<Invoice[]>;
   /** Marks an issued rent invoice paid on a date, or unpaid again (null). */
   setRentInvoicePaid(session: Session, invoiceId: Id, paidOn: string | null): Promise<Invoice>;
+  /**
+   * Room requests (D49): every waiting request that has not ended, and the ones decided in
+   * the last 30 days. Waiting first (soonest first), then decided (newest decision first).
+   */
+  listRoomRequests(session: Session): Promise<RoomRequest[]>;
+  /** Approve (the block becomes reserved) or decline a waiting request, with an optional reason. */
+  decideRoomRequest(session: Session, blockId: Id, input: { approve: boolean; reason?: string }): Promise<RoomBlock>;
   /** A therapist's bank account in full (D61), admin only; null when not given yet. */
   getTherapistPayout(session: Session, therapistId: Id): Promise<{ accountHolder: string; iban: string; updatedAt: string } | null>;
   /** Current version of a therapist's personal sign-in link (pilot, D60). */

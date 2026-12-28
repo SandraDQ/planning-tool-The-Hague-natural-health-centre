@@ -16,7 +16,7 @@ export default async function TherapistBlocksPage({ params }: { params: Promise<
   const store = getStore().therapist;
   const today = todayLocal();
   const range = { start: localToIso(today, "00:00"), end: localToIso(addDays(today, WEEKS_AHEAD * 7), "00:00") };
-  const [me, blocks, rooms, templates, taken, services, sessionTypes, appointments] = await Promise.all([
+  const [me, blocks, rooms, templates, taken, services, sessionTypes, appointments, requests, openBookings] = await Promise.all([
     store.getMe(session),
     store.listMyBlocks(session, range),
     store.listRooms(session),
@@ -25,6 +25,8 @@ export default async function TherapistBlocksPage({ params }: { params: Promise<
     store.listMyServices(session),
     store.listMySessionTypes(session),
     store.listMyAppointments(session, range),
+    store.listMyRequests(session),
+    store.listOpenRoomBookings(session, range),
   ]);
   const live = appointments.filter((a) => a.status === "held" || a.status === "confirmed");
   const reserved = blocks.filter((b) => b.status === "reserved").sort((a, b) => a.period.start.localeCompare(b.period.start));
@@ -46,6 +48,8 @@ export default async function TherapistBlocksPage({ params }: { params: Promise<
         sessionTypes={sessionTypes}
         bufferMinutes={me.bufferMinutes}
         today={today}
+        requests={requests}
+        openBookings={openBookings}
       />
       <SetupNext session={session} current="times" />
     </DashboardPage>

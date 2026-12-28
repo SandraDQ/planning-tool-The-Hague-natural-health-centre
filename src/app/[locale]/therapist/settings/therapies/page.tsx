@@ -8,7 +8,7 @@ import { DashboardPage } from "@/features/dashboard/components/Page";
 import { SettingsHeader } from "@/features/dashboard/therapist/SettingsHeader";
 import { TherapiesPicker } from "@/features/onboarding/TherapiesPicker";
 
-/** The therapist chooses their own therapies (D49), first thing in setup. */
+/** The therapist chooses their own therapies (D53), first thing in setup. */
 export default async function TherapistTherapiesPage({
   params,
 }: {

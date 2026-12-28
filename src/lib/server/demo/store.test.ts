@@ -45,12 +45,12 @@ async function firstSlot(store: ReturnType<typeof setup>["store"], sessionTypeId
 describe("demo seed", () => {
   it("has the centre's rooms, templates and therapies, and a consistent calendar", () => {
     const { state } = setup();
-    expect(state.rooms.map((r) => `${r.number}:${r.kind}`)).toEqual(["1:shared", "2:shared", "3:private", "4:private", "5:shared", "6:private"]);
+    expect(state.rooms.map((r) => `${r.number}:${r.kind}`)).toEqual(["1:shared", "2:shared", "3:private", "4:private", "5:shared", "6:private", "7:shared"]);
     expect(state.rooms.filter((r) => r.kind === "private").every((r) => r.privateTherapistId)).toBe(true);
     expect(state.blockTemplates.map((t) => `${t.startTime}-${t.endTime}`)).toEqual(["08:00-12:00", "13:00-17:00", "18:00-22:00"]);
     expect(state.therapies).toHaveLength(13);
     expect(state.therapists.some((t) => t.paperCalendar)).toBe(true);
-    for (const room of state.rooms.filter((r) => r.kind === "shared")) {
+    for (const room of state.rooms.filter((r) => r.kind === "shared" && !r.requiresApproval)) {
       expect(new Set(state.blockSeries.filter((s) => s.roomId === room.id).map((s) => s.therapistId)).size).toBe(3);
     }
     expect(state.appointments.some((a) => a.status === "confirmed")).toBe(true);
@@ -217,7 +217,7 @@ describe("admin never sees intake", () => {
     const held = await store.booking.holdSlot({ sessionTypeId: "st-daan-60", slot, client: guest, intake });
     await store.booking.confirmPayment(held.id, "tr_x");
     const grid = await store.admin.roomGrid(as.admin, range(T0 - 7 * DAY, 28));
-    expect(grid.rooms).toHaveLength(6);
+    expect(grid.rooms).toHaveLength(7);
     expect(grid.blocks.length).toBeGreaterThan(0);
     expect(grid.appointments.some((a) => a.id === held.id)).toBe(true);
     const json = JSON.stringify(grid);
@@ -272,7 +272,7 @@ describe("room layer", () => {
   });
 });
 
-describe("onboarding: own therapies and who is where (D49, D50)", () => {
+describe("onboarding: own therapies and who is where (D53, D54)", () => {
   it("a new therapist chooses their own therapies; that moves them to 'setting up'", async () => {
     const { store } = setup();
     const gijs = as.therapist(DEMO_IDS.therapists.gijs);

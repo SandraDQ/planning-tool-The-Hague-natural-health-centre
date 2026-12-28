@@ -12,6 +12,7 @@ import type {
   Client,
   Id,
   Locale,
+  Room,
   Service,
   SessionType,
   Therapist,
@@ -25,6 +26,7 @@ import { seedRentInvoices } from "./rent-run";
 import { seedBooks, seedBooksAddons } from "./books";
 import { candidateWindows, validateInState } from "./rules";
 import { SERIES_HORIZON_WEEKS, materializeSeries } from "./series";
+import { STATE_UPGRADES } from "./upgrades";
 import type { DemoState } from "./state";
 import { MINUTE, addDays, iso, localDateOf, localToUtcIso, mondayOf, ms, overlaps } from "./time";
 
@@ -60,7 +62,7 @@ export const DEMO_IDS = {
     femke: "th-femke",
     gijs: "th-gijs",
   },
-  rooms: { 1: "room-1", 2: "room-2", 3: "room-3", 4: "room-4", 5: "room-5", 6: "room-6" } as Record<number, Id>,
+  rooms: { 1: "room-1", 2: "room-2", 3: "room-3", 4: "room-4", 5: "room-5", 6: "room-6", 7: "room-7" } as Record<number, Id>,
   templates: { morning: "tpl-morning", afternoon: "tpl-afternoon", evening: "tpl-evening" },
 } as const;
 
@@ -287,7 +289,7 @@ const THERAPISTS: TherapistSeed[] = [
     id: T.gijs,
     first: "Gijs",
     last: "Mulder",
-    // Just invited: chooses his own therapies during setup (D49).
+    // Just invited: chooses his own therapies during setup (D53).
     therapies: [],
     buffer: 15,
     invited: true,
@@ -344,6 +346,24 @@ function prng(seed: number) {
     x = Math.imul(x ^ (x >>> 15), x | 1);
     x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The living room, for events and groups: booked only after the owner says yes, and every
+ * therapist can see who has it (D49, D51). In the demo seed, a fresh pilot, and added once to
+ * saved pilot data from before it existed (see ./upgrades.ts).
+ */
+export function livingRoom(number = 7): Room {
+  return {
+    id: DEMO_IDS.rooms[7],
+    number,
+    name: "Living room",
+    kind: "shared",
+    active: true,
+    privateTherapistId: null,
+    requiresApproval: true,
+    showBookings: true,
   };
 }
 
@@ -422,14 +442,19 @@ export function createSeedState(now: Date = new Date()): DemoState {
 
   const state: DemoState = {
     therapies,
-    rooms: [1, 2, 3, 4, 5, 6].map((n) => ({
-      id: DEMO_IDS.rooms[n],
-      number: n,
-      name: `Kamer ${n}`,
-      kind: n === 3 || n === 4 || n === 6 ? "private" : "shared",
-      active: true,
-      privateTherapistId: n === 3 ? T.anna : n === 4 ? T.bram : n === 6 ? T.carla : null,
-    })),
+    rooms: [
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({
+        id: DEMO_IDS.rooms[n],
+        number: n,
+        name: `Kamer ${n}`,
+        kind: (n === 3 || n === 4 || n === 6 ? "private" : "shared") as Room["kind"],
+        active: true,
+        privateTherapistId: n === 3 ? T.anna : n === 4 ? T.bram : n === 6 ? T.carla : null,
+        requiresApproval: false,
+        showBookings: false,
+      })),
+      livingRoom(),
+    ],
     blockTemplates: [
       { id: DEMO_IDS.templates.morning, startTime: "08:00", endTime: "12:00", active: true },
       { id: DEMO_IDS.templates.afternoon, startTime: "13:00", endTime: "17:00", active: true },
@@ -467,6 +492,8 @@ export function createSeedState(now: Date = new Date()): DemoState {
       { id: "rate-room-3", roomId: DEMO_IDS.rooms[3], pricingMode: "fixed_monthly", amountCents: 65000, btwTreatment: "exempt", validFrom: `${year}-01-01`, validTo: null },
       { id: "rate-room-4", roomId: DEMO_IDS.rooms[4], pricingMode: "fixed_monthly", amountCents: 60000, btwTreatment: "exempt", validFrom: `${year}-01-01`, validTo: null },
       { id: "rate-room-6", roomId: DEMO_IDS.rooms[6], pricingMode: "fixed_monthly", amountCents: 72500, btwTreatment: "exempt", validFrom: `${year}-01-01`, validTo: null },
+      // Placeholder: the owner sets the living-room price on the Rent page.
+      { id: "rate-room-7", roomId: DEMO_IDS.rooms[7], pricingMode: "per_block", amountCents: 0, btwTreatment: "exempt", validFrom: `${year}-01-01`, validTo: null },
       { id: "rate-default-block", roomId: null, pricingMode: "per_block", amountCents: 4000, btwTreatment: "exempt", validFrom: `${year}-01-01`, validTo: null },
     ],
     expenses: [],
@@ -480,6 +507,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
     feedback: [],
     loginLinkVersion: {},
     payouts: {},
+    upgrades: [...STATE_UPGRADES],
     materializedUntil: horizon,
     seededAt: iso(refMs),
   };
@@ -512,6 +540,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
   }
 
   seedAppointments(state, { nowMs: refMs, from: firstMonday, to: addDays(weekStart, 27), rnd });
+  seedLivingRoom(state, weekStart, refMs);
   seedInvoices(state, refMs);
   seedBooksAddons(state, refMs);
   seedRentInvoices(state, refMs);
@@ -535,14 +564,19 @@ export function createPilotState(now: Date = new Date()): DemoState {
   const weekStart = mondayOf(localDateOf(now.getTime()));
   return {
     therapies: THERAPIES.map(([slug, nl, en]) => ({ id: therapyId(slug), name: t(nl, en), active: true })),
-    rooms: [1, 2, 3, 4, 5, 6].map((n) => ({
-      id: DEMO_IDS.rooms[n],
-      number: n,
-      name: `Kamer ${n}`,
-      kind: n === 3 || n === 4 || n === 6 ? "private" : "shared",
-      active: true,
-      privateTherapistId: null,
-    })),
+    rooms: [
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({
+        id: DEMO_IDS.rooms[n],
+        number: n,
+        name: `Kamer ${n}`,
+        kind: (n === 3 || n === 4 || n === 6 ? "private" : "shared") as Room["kind"],
+        active: true,
+        privateTherapistId: null,
+        requiresApproval: false,
+        showBookings: false,
+      })),
+      livingRoom(),
+    ],
     blockTemplates: [
       { id: DEMO_IDS.templates.morning, startTime: "08:00", endTime: "12:00", active: true },
       { id: DEMO_IDS.templates.afternoon, startTime: "13:00", endTime: "17:00", active: true },
@@ -582,6 +616,7 @@ export function createPilotState(now: Date = new Date()): DemoState {
     feedback: [],
     loginLinkVersion: {},
     payouts: {},
+    upgrades: [...STATE_UPGRADES],
     materializedUntil: addDays(weekStart, SERIES_HORIZON_WEEKS * 7),
     seededAt: now.toISOString(),
   };
@@ -682,4 +717,49 @@ function storeIntake(state: DemoState, appt: Appointment, reason: string, newCli
     answers: { reason, newClient, comments: "Demo – fictieve intake, geen echte gegevens.", acceptedPolicy: true, healthDataConsent: true },
     deleteAfter: null,
   });
+}
+
+/** Living-room demo: one approved event and two requests waiting for the owner (D49). */
+function seedLivingRoom(state: DemoState, weekStart: string, refMs: number) {
+  const room = DEMO_IDS.rooms[7];
+  const at = (date: string, from: string, to: string) => ({ start: localToUtcIso(date, from), end: localToUtcIso(date, to) });
+  const asked = iso(refMs - 2 * 86_400_000);
+  state.blocks.push(
+    {
+      id: "living-1",
+      roomId: room,
+      therapistId: T.eva,
+      period: at(addDays(weekStart, 7 + 5), "14:00", "17:00"),
+      seriesId: null,
+      status: "reserved",
+      note: "Yoga workshop (12 people)",
+      requestedAt: asked,
+      decidedAt: iso(refMs - 86_400_000),
+      declineReason: null,
+    },
+    {
+      id: "living-2",
+      roomId: room,
+      therapistId: T.daan,
+      period: at(addDays(weekStart, 7 + 3), "19:00", "21:30"),
+      seriesId: null,
+      status: "requested",
+      note: "Meditation evening",
+      requestedAt: asked,
+      decidedAt: null,
+      declineReason: null,
+    },
+    {
+      id: "living-3",
+      roomId: room,
+      therapistId: T.femke,
+      period: at(addDays(weekStart, 14 + 6), "10:00", "12:00"),
+      seriesId: null,
+      status: "requested",
+      note: "Information morning about Reiki",
+      requestedAt: iso(refMs - 86_400_000),
+      decidedAt: null,
+      declineReason: null,
+    },
+  );
 }

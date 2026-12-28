@@ -25,7 +25,7 @@ export default async function TherapistServicesPage({ params }: { params: Promis
     <DashboardPage narrow>
       <SettingsHeader title={t("title")} description={t("lead")} />
       {mine.length === 0 ? (
-        // D49: each treatment belongs to one of the therapist's own therapies; choose those first.
+        // D53: each treatment belongs to one of the therapist's own therapies; choose those first.
         <Notice
           className="mt-6"
           title={tn("title")}

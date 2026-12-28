@@ -70,6 +70,9 @@ export function expandBlockSeries(series: BlockSeries, templates: BlockTemplate[
 
 export type BlockActor = "therapist" | "admin";
 
+/** Reserved blocks and pending requests keep a room's time taken (the exclusion constraint's WHERE). */
+export const holdsRoom = (b: Pick<RoomBlock, "status">) => b.status === "reserved" || b.status === "requested";
+
 export interface CanReserveBlockInput {
   block: { id?: Id; roomId: Id; therapistId: Id; period: Interval };
   rooms: Room[];
@@ -102,11 +105,13 @@ export function canReserveBlock(input: CanReserveBlockInput): DomainErrorCode | 
     const matches = input.templates.some(
       (t) => t.active && t.startTime === s.time && t.endTime === e.time && s.date === e.date,
     );
-    if (!matches) return "invalid";
+    // Rooms that need approval take requests with own times (the admin checks them, D50).
+    if (!matches && !room.requiresApproval) return "invalid";
   }
 
+  // A pending request keeps its time free, like a reserved block (first come, first served).
   const clash = input.existingBlocks.some(
-    (b) => b.id !== block.id && b.status === "reserved" && b.roomId === block.roomId && overlaps(msInterval(b.period), p),
+    (b) => b.id !== block.id && holdsRoom(b) && b.roomId === block.roomId && overlaps(msInterval(b.period), p),
   );
   return clash ? "block_taken" : null;
 }

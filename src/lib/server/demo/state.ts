@@ -87,6 +87,8 @@ export interface DemoState {
   loginLinkVersion: Record<Id, number>;
   /** Bank account per therapist (D61): never logged, only the therapist (masked) and the admin see it. */
   payouts: Record<Id, { iban: string; accountHolder: string; updatedAt: Iso }>;
+  /** One-time changes already applied to this (saved) state, by name; see ./upgrades.ts. */
+  upgrades: string[];
   /**
    * Feedback about the web app (D56). Used only in pilot mode, so it is saved with the rest;
    * the open demo keeps feedback in its own memory store (src/lib/server/feedback/).
