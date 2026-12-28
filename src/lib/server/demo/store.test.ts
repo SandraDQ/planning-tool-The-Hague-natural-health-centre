@@ -118,7 +118,7 @@ describe("booking: hold and confirm", () => {
     expect(await code(store.booking.confirmPayment(held.id, "tr_demo_other"))).toBe("invalid");
   });
 
-  it("pilot: confirm without a deposit records no payment and no invoice (D62)", async () => {
+  it("pilot: confirm without a deposit records no payment and no invoice (D63)", async () => {
     const { store, state } = setup();
     const slot = await firstSlot(store);
     const held = await store.booking.holdSlot({ sessionTypeId: "st-daan-60", slot, client: guest, intake });

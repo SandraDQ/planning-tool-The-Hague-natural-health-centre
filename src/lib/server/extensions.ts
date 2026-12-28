@@ -79,7 +79,7 @@ export interface BookingExtras {
    */
   holdSlot(input: { sessionTypeId: Id; slot: Slot; client: Omit<Client, "id">; intake: IntakeInput; session?: Session | null }): Promise<Appointment>;
   /**
-   * Pilot test period only (D62): confirms a held booking without a deposit. No payment and
+   * Pilot test period only (D63): confirms a held booking without a deposit. No payment and
    * no deposit invoice are recorded, so the whole price is still due at the appointment.
    */
   confirmWithoutDeposit(appointmentId: Id): Promise<Appointment>;

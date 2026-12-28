@@ -364,6 +364,8 @@ export function livingRoom(number = 7): Room {
     privateTherapistId: null,
     requiresApproval: true,
     showBookings: true,
+    // For events: clients can't book one-to-one sessions here online (D62).
+    eventsOnly: true,
   };
 }
 

@@ -84,7 +84,7 @@ export async function holdBooking(_prev: HoldState, form: FormData): Promise<Hol
 
   await rememberBooking(appointmentId);
   if (isPilotMode()) {
-    // Test period (D62): therapists try the whole flow without paying a deposit.
+    // Test period (D63): therapists try the whole flow without paying a deposit.
     let confirmed = true;
     try {
       await store.booking.confirmWithoutDeposit(appointmentId);

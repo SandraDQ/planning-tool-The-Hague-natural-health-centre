@@ -59,7 +59,7 @@ export const loadCatalog = cache(async (locale: Locale): Promise<Catalog> => {
           therapyName: therapy?.name[locale] ?? service.name[locale],
           durationMin: sessionType.durationMin,
           priceCents: sessionType.priceCents,
-          // Pilot test period (D62): no deposit; the booking is confirmed without payment.
+          // Pilot test period (D63): no deposit; the booking is confirmed without payment.
           depositCents: isPilotMode() ? 0 : depositCents(service, sessionType),
         };
         items.push(item);

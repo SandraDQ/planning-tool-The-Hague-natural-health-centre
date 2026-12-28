@@ -889,7 +889,7 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
         const privateTherapistId = room.kind === "private" ? room.privateTherapistId ?? null : null;
         if (privateTherapistId && !state.therapists.some((t) => t.id === privateTherapistId)) fail("invalid", "Unknown therapist");
         if (state.rooms.some((r) => r.number === room.number && r.id !== room.id)) fail("invalid", "Room number already in use");
-        for (const flag of [room.requiresApproval, room.showBookings]) {
+        for (const flag of [room.requiresApproval, room.showBookings, room.eventsOnly]) {
           if (flag !== undefined && typeof flag !== "boolean") fail("invalid", "Invalid room");
         }
         // Approval and "everyone sees who is booked" are for shared rooms only.
@@ -902,6 +902,7 @@ export function createDemoStore(state: DemoState, options: DemoStoreOptions = {}
           privateTherapistId,
           requiresApproval: shared && Boolean(room.requiresApproval),
           showBookings: shared && Boolean(room.showBookings),
+          eventsOnly: shared && Boolean(room.eventsOnly),
         };
         if (room.id) {
           const existing = state.rooms.find((r) => r.id === room.id);

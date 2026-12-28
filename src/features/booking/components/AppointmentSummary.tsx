@@ -29,7 +29,7 @@ export function AppointmentSummary({
   start: string | null;
   /** True once the deposit is paid. */
   paid?: boolean;
-  /** Pilot test period (D62): no deposit, everything is paid at the appointment. */
+  /** Pilot test period (D63): no deposit, everything is paid at the appointment. */
   noDeposit?: boolean;
   showNotes?: boolean;
   footer?: ReactNode;
@@ -39,7 +39,7 @@ export function AppointmentSummary({
   const format = useFormatter();
   const euro = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
   const balance = Math.max(0, data.priceCents - data.depositCents);
-  // No deposit (pilot test period, D62): the whole price is paid at the appointment.
+  // No deposit (pilot test period, D63): the whole price is paid at the appointment.
   const atVisit = noDeposit || data.depositCents === 0;
   const H = headingLevel;
   const when = start

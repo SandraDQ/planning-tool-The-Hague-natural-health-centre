@@ -42,6 +42,8 @@ export interface Room {
   requiresApproval?: boolean;
   /** Shared rooms only: every therapist sees who has booked this room, and the note (D51). */
   showBookings?: boolean;
+  /** Shared rooms only: for events, so clients can't book sessions here online (D62). Missing = false. */
+  eventsOnly?: boolean;
 }
 
 /** Fixed block times for shared rooms, local time "HH:MM". */

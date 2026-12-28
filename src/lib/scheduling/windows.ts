@@ -69,6 +69,7 @@ export function candidateWindows(input: CandidateWindowsInput): CandidateWindow[
       if (!isValidInterval(p) || !overlaps(p, r)) continue;
       const room = roomById.get(pw.roomId);
       if (!room?.active) continue;
+      if (room.kind === "shared" && room.eventsOnly) continue; // events-only room (D62)
       let roomBlockId: Id | null = null;
       let occupiedLimit: Iso | null = null;
       if (room.kind === "shared") {
@@ -94,6 +95,7 @@ export function candidateWindows(input: CandidateWindowsInput): CandidateWindow[
   for (const b of ownBlocks) {
     const room = roomById.get(b.roomId);
     if (!room?.active || room.kind !== "shared") continue;
+    if (room.eventsOnly) continue; // events-only room (D62): no client sessions
     const p = msInterval(b.period);
     if (!isValidInterval(p) || !overlaps(p, r)) continue;
     const pieces = rules.length === 0 ? [p] : intersectWith(p, ruleIntervals);

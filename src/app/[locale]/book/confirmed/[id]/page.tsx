@@ -46,7 +46,7 @@ export default async function BookConfirmedPage({ params }: Props) {
     getSession(),
   ]);
   const s = appointment.snapshot;
-  // Pilot test period (D62): booked without a deposit, everything is paid at the appointment.
+  // Pilot test period (D63): booked without a deposit, everything is paid at the appointment.
   const noDeposit = isPilotMode();
   const name = therapist?.displayName ?? "";
   const balance = format.number(Math.max(0, s.priceCents - s.depositCents) / 100, { style: "currency", currency: "EUR" });
