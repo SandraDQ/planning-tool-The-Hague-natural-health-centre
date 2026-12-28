@@ -17,6 +17,7 @@ test.describe("room approval", () => {
     const sheet = page.getByRole("dialog", { name: "Edit room 7" });
     await expect(sheet.getByRole("checkbox", { name: /Bookings need my approval/ })).toBeChecked();
     await expect(sheet.getByRole("checkbox", { name: /Everyone can see who has booked it/ })).toBeChecked();
+    await expect(sheet.getByRole("checkbox", { name: /Only for events/ })).toBeChecked();
     await shot(page, "approval-room-sheet", testInfo);
     // Private rooms don't offer it.
     await sheet.getByRole("button", { name: "Cancel" }).click();

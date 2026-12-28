@@ -45,3 +45,10 @@ account, a living room everyone can see, and clearer therapist rows on the "by t
 - Tested: `src/lib/server/pilot/codec.test.ts` (3) and a new Postgres test in
   `tests/pilot/runtime.test.ts` (old snapshot → living room saved once; switches, a request and the
   approval survive new server instances). Ran against a local Postgres 16: 5/5 pass.
+
+## Events-only rooms (D62, 2026-12-28)
+- `Room.eventsOnly` (shared rooms): `candidateWindows` skips blocks and paper windows in such a room,
+  so `findSlots` offers nothing there and `holdSlot` refuses (it only accepts offered slots).
+- Living room: `eventsOnly: true` in seed and fresh pilot; saved pilot data gets it once
+  (upgrade `living-room-events-only`, only when the field is missing). Admin checkbox "Only for events".
+- Migration `20261228000013_room_events_only.sql`.

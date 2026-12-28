@@ -103,7 +103,7 @@ describe.skipIf(!url)("pilot store (Postgres)", () => {
     const s = getPilotStore();
     const rooms = await s.admin.listRooms(admin);
     const living = rooms.find((r) => r.name === "Living room")!;
-    expect(living).toMatchObject({ number: 7, requiresApproval: true, showBookings: true });
+    expect(living).toMatchObject({ number: 7, requiresApproval: true, showBookings: true, eventsOnly: true });
     // The upgrade is saved with the next call, even a read.
     const stored = JSON.parse((await db.readSnapshot())!.json);
     expect(stored.upgrades).toContain("living-room");

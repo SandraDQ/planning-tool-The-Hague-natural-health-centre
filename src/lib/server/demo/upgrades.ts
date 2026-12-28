@@ -7,7 +7,7 @@ import type { Room } from "@/lib/domain/types";
 import type { DemoState } from "./state";
 
 /** Every upgrade by name. A fresh state already has them all. */
-export const STATE_UPGRADES = ["living-room"] as const;
+export const STATE_UPGRADES = ["living-room", "living-room-events-only"] as const;
 
 /**
  * Applies the upgrades a saved state has not had yet. `done` is the list as stored (undefined
@@ -24,6 +24,15 @@ export function applyUpgrades(state: DemoState, done: string[] | undefined, livi
       state.rooms.push(livingRoom(number));
     }
     applied.add("living-room");
+  }
+  if (!applied.has("living-room-events-only")) {
+    // D62: the living room is for events, so clients can't book sessions there online.
+    // Only where the owner hasn't chosen yet (the setting is missing).
+    const id = livingRoom(7).id;
+    for (const r of state.rooms) {
+      if ((r.id === id || /^(living ?room|woonkamer)$/i.test(r.name.trim())) && r.kind === "shared" && r.eventsOnly === undefined) r.eventsOnly = true;
+    }
+    applied.add("living-room-events-only");
   }
   state.upgrades = [...applied];
   return state;
